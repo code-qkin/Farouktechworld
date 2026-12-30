@@ -1,0 +1,17 @@
+# FaroukTechWorld Robots.txt
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /services
+Allow: /pricing
+Allow: /proof-of-work
+Allow: /track-order
+Allow: /quote
+
+# Disallow internal administrative & staff portals from search indexing
+Disallow: /admin/
+Disallow: /secretary/
+Disallow: /technician/
+Disallow: /api/
+
+Sitemap: https://farouktechworld.com/sitemap.xml

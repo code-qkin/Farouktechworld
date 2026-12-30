@@ -1,0 +1,76 @@
+:root {
+  /* Palette: Warm Sandstone & Storefront Plum (derived from Anjola House & workshop photography) */
+  --color-paper: oklch(97.2% 0.008 78);
+  --color-paper-2: oklch(93.8% 0.012 76);
+  --color-paper-3: oklch(90.5% 0.015 74);
+  --color-paper-glass: oklch(97.2% 0.008 78 / 0.94);
+
+  --color-ink: oklch(18% 0.014 345);
+  --color-ink-2: oklch(36% 0.014 345);
+  --color-muted: oklch(49% 0.012 65);
+
+  --color-field: oklch(18% 0.036 340);
+  --color-field-elevated: oklch(23% 0.038 340);
+  --color-on-field: oklch(96% 0.008 78);
+  --color-on-field-muted: oklch(78% 0.012 74);
+
+  --color-accent: oklch(44% 0.145 348);
+  --color-accent-hover: oklch(38% 0.14 348);
+  --color-accent-soft: oklch(93.5% 0.022 348);
+  --color-accent-ink: oklch(98% 0.006 78);
+  --color-focus: oklch(46% 0.19 348);
+
+  --color-rule: oklch(86% 0.012 75);
+  --color-rule-dark: oklch(32% 0.024 340);
+
+  --color-success: oklch(44% 0.115 152);
+  --color-success-soft: oklch(94% 0.03 152);
+  --color-warning: oklch(52% 0.13 68);
+  --color-warning-soft: oklch(95% 0.03 75);
+  --color-danger: oklch(47% 0.16 24);
+  --color-danger-soft: oklch(94% 0.03 24);
+
+  /* Typography */
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 400ms;
+
+  /* Single restrained shadow */
+  --shadow-sm: 0 1px 2px oklch(20% 0.01 340 / 0.06);
+}

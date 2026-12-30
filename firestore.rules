@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/Users/$(request.auth.uid));
+    }
+
+    function isActiveStaff() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/Users/$(request.auth.uid))
+        && userDoc().data.status == 'active';
+    }
+
+    function isAdmin() {
+      return isActiveStaff() && userDoc().data.role in ['ceo', 'admin'];
+    }
+
+    function isCeo() {
+      return isActiveStaff() && userDoc().data.role == 'ceo';
+    }
+
+    // ── Public sanitized storefront collections (NO PII, NO cost_price) ──
+    match /Services/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /ServiceCategories/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /Categories/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /PublicCatalog/{docId} {
+      allow read: if true;
+      allow write: if isActiveStaff();
+    }
+
+    // Single-ticket tracking lookup ONLY — listing is completely blocked
+    match /PublicTracking/{ticketId} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isActiveStaff();
+    }
+
+    // ── Private internal Inventory & Orders (staff only) ──
+    match /Inventory/{docId} {
+      allow read, write: if isActiveStaff();
+    }
+
+    match /Orders/{docId} {
+      allow read, create, update: if isActiveStaff();
+      allow delete: if isAdmin();
+    }
+
+    // ── Users: strict pending create, CEO protected, NO deletion ever ──
+    match /Users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isActiveStaff());
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.role == 'pending'
+        && request.resource.data.is_technician == false
+        && request.resource.data.email_verified == (request.auth.token.email_verified == true)
+        && !('permissions' in request.resource.data);
+      allow update: if
+        // CEO can update any user (including self), but cannot suspend CEO account
+        (isCeo() && (resource.data.role != 'ceo' || (request.resource.data.role == 'ceo' && request.resource.data.status == 'active')))
+        // Non-CEO Admin can update non-CEO users, but cannot touch CEO or promote anyone to CEO
+        || (isAdmin() && !isCeo() && resource.data.role != 'ceo' && request.resource.data.role != 'ceo')
+        // Regular user can update only non-privileged profile fields
+        || (isSignedIn() && request.auth.uid == uid
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+              'role', 'status', 'permissions', 'is_technician', 'email_verified'
+            ]));
+      allow delete: if false;
+    }
+
+    // ── Roles & Permissions (active staff read, admin write) ──
+    match /Roles/{docId} {
+      allow read: if isActiveStaff();
+      allow write: if isAdmin();
+    }
+
+    // ── Append-only Audit Log (no tampering or deletion) ──
+    match /ActivityLogs/{docId} {
+      allow create: if isActiveStaff();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // ── Financial & Payroll (Admin / CEO only) ──
+    match /{col}/{docId} {
+      allow read, write: if isAdmin() && col in [
+        'PayrollConfigs',
+        'TechnicianRates',
+        'PayrollPayouts',
+        'Expenses'
+      ];
+    }
+
+    // ── Payments (positive amounts on create; only Admin can edit/delete) ──
+    match /Payments/{docId} {
+      allow read: if isActiveStaff();
+      allow create: if isActiveStaff()
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0;
+      allow update, delete: if isAdmin();
+    }
+
+    // ── Edit / Void Requests (staff can submit & view; only Admin/CEO can approve/reject) ──
+    match /EditRequests/{docId} {
+      allow read: if isActiveStaff();
+      allow create: if isActiveStaff() && request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
+    }
+
+    // ── General Staff Operational Collections ──
+    match /{col}/{docId} {
+      allow read, write: if isActiveStaff() && col in [
+        'Customers',
+        'StockBatches',
+        'PartsUsed',
+        'SpoiltParts',
+        'NoPartJustifications',
+        'Messages',
+        'Warranties'
+      ];
+    }
+  }
+}

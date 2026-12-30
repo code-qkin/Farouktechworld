@@ -33,6 +33,8 @@ node_modules
 # Production Build
 dist
 dist-ssr
+.next
+.next-dev
 
 # Local Environment Variables (VERY IMPORTANT)
 .env
@@ -43,3 +45,12 @@ dist-ssr
 
 # Vercel
 .vercel
+
+# Local offline Firebase snapshot (never commit customer data)
+apps/admin/src/api/localSnapshot.json
+.env.local
+apps/*/.env
+apps/*/.env.local
+serviceAccountKey*.json
+.agents/
+.firebase/
