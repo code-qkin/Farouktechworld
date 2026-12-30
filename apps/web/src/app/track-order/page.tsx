@@ -3,11 +3,10 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Clock } from 'lucide-react'
 import { trackOrderByTicketId, TrackedTicket } from '@/lib/publicApi'
-import { MOCK_TRACKING_TICKETS } from '@/lib/mockData'
 
 export default function TrackOrderPage() {
-  const [ticketInput, setTicketInput] = useState('FTW-202612-A1B2')
-  const [result, setResult] = useState<TrackedTicket | null>(MOCK_TRACKING_TICKETS['FTW-202612-A1B2'])
+  const [ticketInput, setTicketInput] = useState('')
+  const [result, setResult] = useState<TrackedTicket | null>(null)
   const [loading, setLoading] = useState(false)
   const [notFound, setNotFound] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
@@ -27,9 +26,8 @@ export default function TrackOrderPage() {
     setNotFound(false)
     try {
       const found = await trackOrderByTicketId(cleaned)
-      const resolved = found || MOCK_TRACKING_TICKETS[cleaned] || null
-      if (resolved) {
-        setResult(resolved)
+      if (found) {
+        setResult(found)
         setNotFound(false)
       } else {
         setResult(null)
@@ -65,17 +63,7 @@ export default function TrackOrderPage() {
             Track your repair
           </h1>
           <p className="text-base text-ink-2">
-            Enter your receipt ticket ID to view progress and pickup readiness.{' '}
-            <button
-              type="button"
-              onClick={() => {
-                setTicketInput('FTW-202612-A1B2')
-                lookup('FTW-202612-A1B2')
-              }}
-              className="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover transition-colors duration-150"
-            >
-              Try sample ticket FTW-202612-A1B2
-            </button>
+            Enter your receipt ticket ID to view progress and pickup readiness.
           </p>
         </div>
 
@@ -89,7 +77,7 @@ export default function TrackOrderPage() {
               type="text"
               value={ticketInput}
               onChange={(e) => setTicketInput(e.target.value)}
-              placeholder="FTW-202612-A1B2"
+              placeholder="e.g. FTW-202612-XXXX"
               className="ftw-input flex-1 font-mono"
             />
             <button
