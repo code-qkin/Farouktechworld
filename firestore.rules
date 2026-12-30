@@ -132,8 +132,16 @@ service cloud.firestore {
         'SpoiltParts',
         'NoPartJustifications',
         'Messages',
-        'Warranties'
+        'Warranties',
+        'Settings',
+        'ApprovalRequests',
+        'Stats'
       ];
+    }
+
+    match /ProofOfWork/{docId} {
+      allow read: if true;
+      allow write: if isActiveStaff();
     }
   }
 }

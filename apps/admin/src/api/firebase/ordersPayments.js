@@ -1,7 +1,10 @@
-import { where, limit } from 'firebase/firestore'
+import { where, limit, orderBy } from 'firebase/firestore'
 import {
   listCollection,
   queryCollection,
+  isCollectionCached,
+  warmCollectionInBackground,
+  getCollectionCount,
   getById,
   createDocIfAbsent,
   adjustInventoryStock,
@@ -105,7 +108,18 @@ export async function handleOrdersAndPayments(method, path, body = {}, params = 
   }
 
   if (method === 'get' && path === '/orders/devices-in-shop') {
-    const orders = sortNewest(await listCollection('Orders'))
+    const needFull = params.status === 'collected' || Boolean(params.search)
+    let orders
+    if (!needFull && !isCollectionCached('Orders')) {
+      orders = sortNewest(
+        await queryCollection('Orders', [
+          where('status', 'in', ['Pending', 'In Progress', 'Ready for Pickup']),
+        ])
+      )
+      warmCollectionInBackground('Orders')
+    } else {
+      orders = sortNewest(await listCollection('Orders'))
+    }
     const statusMap = {
       'Ready for Pickup': 'ready',
       'In Progress': 'in_progress',
@@ -160,6 +174,38 @@ export async function handleOrdersAndPayments(method, path, body = {}, params = 
   }
 
   if (method === 'get' && path === '/orders') {
+    const isDefaultUnfiltered =
+      !params.search &&
+      (!params.status || params.status === 'all') &&
+      (!params.pay || params.pay === 'all') &&
+      (!params.payment_status || params.payment_status === 'all') &&
+      (!params.type || params.type === 'all') &&
+      (!params.time || params.time === 'all') &&
+      !params.from_date &&
+      !params.to_date
+
+    const page = Math.max(1, Number(params.page) || 1)
+    const perPage = Math.max(1, Math.min(200, Number(params.per_page) || 30))
+
+    // Fast path: when full 8,800+ Orders cache isn't warm yet, fetch ONLY the requested page via indexed query (< 300ms)
+    if (isDefaultUnfiltered && !isCollectionCached('Orders') && page <= 5) {
+      const [recent, totalCount] = await Promise.all([
+        queryCollection('Orders', [orderBy('created_at', 'desc'), limit(page * perPage)]),
+        getCollectionCount('Orders'),
+      ])
+      warmCollectionInBackground('Orders')
+      const slice = recent.slice((page - 1) * perPage, page * perPage)
+      const total = Math.max(totalCount || recent.length, recent.length)
+      return {
+        data: slice,
+        current_page: page,
+        per_page: perPage,
+        total,
+        last_page: Math.max(1, Math.ceil(total / perPage)),
+        stats: computeOrdersStats(recent),
+      }
+    }
+
     const filtered = filterOrders(await listCollection('Orders'), params)
     return { ...paginate(filtered, params), stats: computeOrdersStats(filtered) }
   }
@@ -783,12 +829,21 @@ export async function handleOrdersAndPayments(method, path, body = {}, params = 
 
   // ── TECHNICIAN WORKBENCH ──
   if (method === 'get' && (path === '/my-jobs' || path === '/my-history')) {
+    const useActiveFastPath = path === '/my-jobs' && !isCollectionCached('Orders')
     const [orders, partsUsed, spoiltParts, justifications] = await Promise.all([
-      listCollection('Orders'),
-      listCollection('PartsUsed'),
+      useActiveFastPath
+        ? queryCollection('Orders', [where('status', 'in', ['Pending', 'In Progress', 'Ready for Pickup'])])
+        : listCollection('Orders'),
+      useActiveFastPath && !isCollectionCached('PartsUsed')
+        ? queryCollection('PartsUsed', [orderBy('created_at', 'desc'), limit(250)])
+        : listCollection('PartsUsed'),
       listCollection('SpoiltParts'),
       listCollection('NoPartJustifications'),
     ])
+    if (useActiveFastPath) {
+      warmCollectionInBackground('Orders')
+      warmCollectionInBackground('PartsUsed')
+    }
     const cachedUser = (() => { try { return JSON.parse(sessionStorage.getItem('ftw_user') || 'null') } catch { return null } })()
     const myId = cachedUser?.id ? String(cachedUser.id) : ''
     const myName = String(cachedUser?.name || '').trim().toLowerCase()

@@ -11,6 +11,7 @@ import {
   runTransaction,
   writeBatch,
   increment,
+  getCountFromServer,
 } from 'firebase/firestore'
 import { db, auth } from '../../firebaseConfig'
 
@@ -219,6 +220,29 @@ function fetchCollectionFromNetwork(name) {
     })
   inflightRequests.set(name, req)
   return req
+}
+
+export function isCollectionCached(name) {
+  const cached = collectionCache.get(name)
+  return Boolean(cached && cached.data && cached.data.length >= 0)
+}
+
+export function warmCollectionInBackground(name) {
+  if (collectionCache.has(name) || inflightRequests.has(name)) return
+  fetchCollectionFromNetwork(name).catch(() => {})
+}
+
+export async function getCollectionCount(name) {
+  const cached = collectionCache.get(name)
+  if (cached && Date.now() - cached.ts < COLLECTION_TTL_MS) {
+    return cached.data.length
+  }
+  try {
+    const snap = await getCountFromServer(collection(db, name))
+    return snap.data().count
+  } catch {
+    return 0
+  }
 }
 
 export async function listCollection(name, { force = false } = {}) {
