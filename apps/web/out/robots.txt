@@ -1,0 +1,32 @@
+User-Agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /secretary/
+Disallow: /technician/
+Disallow: /api/
+
+User-Agent: Googlebot
+User-Agent: Bingbot
+User-Agent: GPTBot
+User-Agent: OAI-SearchBot
+User-Agent: ChatGPT-User
+User-Agent: ClaudeBot
+User-Agent: Claude-SearchBot
+User-Agent: Claude-User
+User-Agent: PerplexityBot
+User-Agent: Perplexity-User
+User-Agent: Google-Extended
+User-Agent: GoogleOther
+User-Agent: Applebot
+User-Agent: Applebot-Extended
+User-Agent: Amazonbot
+User-Agent: FacebookBot
+User-Agent: Meta-ExternalAgent
+User-Agent: DuckAssistBot
+Allow: /
+Disallow: /admin/
+Disallow: /secretary/
+Disallow: /technician/
+Disallow: /api/
+
+Sitemap: https://farouktechworld.com/sitemap.xml

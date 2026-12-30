@@ -1,0 +1,51 @@
+# FaroukTechWorld
+
+> Certified phone and gadget repair center and store selling original phone accessories and original OEM repair parts. Physical office in Mokola, Ibadan, Nigeria — serving customers all over the world via insured courier/waybill.
+
+## Core Services & Products
+
+- OLED and Incell screen replacements (all iPhone series — classic to latest — plus Samsung, Tecno, Infinix, Xiaomi/Redmi, Google Pixel)
+- Display flex bonding, screen baking, and display line & ink removal
+- Zero-cycle OEM battery replacements and charging port repairs
+- Camera modules, lens glass, Face ID restoration, and laser back glass replacement
+- Software flashing, firmware restore, and system troubleshooting
+- iPad, tablet, smartwatch, and everyday audio gadget repairs
+- **Original phone accessories** (fast chargers, cables, protective cases, tempered glass, audio accessories)
+- **Original OEM phone repair parts** (screens, batteries, charging ports, camera lenses, back glass, housings)
+- Free 30-minute diagnostics (₦0 fee if unfixable), data-safe hardware swaps, live online ticket tracking, and workshop warranty protection
+
+## Physical Office (Mokola, Ibadan)
+
+- **Business Name:** FaroukTechWorld Limited
+- **Physical Office:** Anjola House, Beside Gastab Filling Station, Iyana Sele, Mokola, Ibadan, Oyo State 200285, Nigeria
+- **Coordinates:** 7.4018, 3.8906
+- **Hours:** Monday to Saturday, 9:00 AM to 6:00 PM
+- **Google Rating:** 4.9 / 5 (320+ reviews, 10,000+ devices restored)
+
+## Service Areas (Physical Office in Ibadan — Serving All Over the World)
+
+- **Physical walk-in office (Ibadan, Oyo State):** Mokola, Iyana Sele, Sabo, Adamasingba, Dugbe, Bodija, UI/Agbowo, Ring Road, Challenge, Akobo, Oluyole, Jericho, Sango, Samonda, and Iwo Road.
+- **Lagos express waybill & courier service:** Serving Ikeja, Lekki, Victoria Island, Ikoyi, Surulere, Yaba, and Mainland/Island via insured inter-state courier directly to our physical office in Mokola, Ibadan (no walk-in branch in Lagos). Includes free diagnostic video proof, live ticket tracking, and pay-after-proof before return dispatch.
+- **Worldwide & nationwide mail-in service:** We work with customers **all over the world** — Lagos, Ibadan, Oyo, Osun, Ogun, Ondo, Ekiti, Kwara, Abuja (FCT), Port Harcourt, all 36 Nigerian states, and abroad — via verified waybill or international courier.
+
+## Key Pages
+
+- [Home](https://farouktechworld.com/): Overview, live workshop quote bench, customer reviews, FAQs, and workshop map.
+- [Services](https://farouktechworld.com/services): Complete catalog of phone, tablet, and gadget repair services synced with live shop pricing.
+- [Pricing & Parts](https://farouktechworld.com/pricing): Transparent model-by-model repair prices, original OEM replacement parts, and original phone accessories.
+- [Get a Quote](https://farouktechworld.com/quote): Instant repair estimate and booking flow.
+- [Track Repair](https://farouktechworld.com/track-order): Real-time repair status lookup by FTW ticket ID.
+- [About](https://farouktechworld.com/about): Company background, 8+ years experience, precision repair lab details, and values.
+- [Locations Hub](https://farouktechworld.com/locations): Physical Ibadan office and worldwide courier service coverage.
+- [Mokola, Ibadan Workshop](https://farouktechworld.com/locations/mokola-ibadan): Physical walk-in phone and gadget repair office at Anjola House, Iyana Sele, Mokola.
+- [Ibadan Citywide Repair](https://farouktechworld.com/locations/ibadan): Same-day phone and gadget repair serving all Ibadan neighborhoods.
+- [Lagos Express Courier Repair](https://farouktechworld.com/locations/lagos): Insured waybill phone and gadget repair for Ikeja, Lekki, VI, Surulere, and Yaba.
+- [Nigeria & Worldwide Mail-In Repair](https://farouktechworld.com/locations/nigeria): Mail-in smartphone, tablet, and gadget repair from all 36 Nigerian states and worldwide.
+
+## Contact & Hours
+
+- **Phone & WhatsApp:** +234 809 511 5931
+- **Opening Hours:** Monday to Saturday, 9:00 AM to 6:00 PM (WAT)
+- **Payment Accepted:** Cash, Bank Transfer, POS Card (NGN)
+- **Google Maps:** https://maps.google.com/?q=Gastab+Filling+Station+Iyana+Sele+Mokola+Ibadan
+- **Full Knowledge Base:** [llms-full.txt](https://farouktechworld.com/llms-full.txt)
