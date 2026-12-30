@@ -35,6 +35,7 @@ dist
 dist-ssr
 .next
 .next-dev
+out
 
 # Local Environment Variables (VERY IMPORTANT)
 .env
