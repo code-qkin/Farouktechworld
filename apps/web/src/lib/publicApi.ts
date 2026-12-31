@@ -77,7 +77,7 @@ export async function fetchPublicServices(): Promise<PublicService[]> {
   const db = getClientDb()
   if (db) {
     try {
-      const snap = await getDocs(collection(db, 'Services'))
+      const snap = await getDocs(collection(db, 'ServicesV2'))
       if (!snap.empty) {
         return snap.docs
           .filter((d) => {

@@ -29,6 +29,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /ServicesV2/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /ServiceCategories/{docId} {
       allow read: if true;
       allow write: if isAdmin();

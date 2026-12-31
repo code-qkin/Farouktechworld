@@ -577,28 +577,28 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
 
   // ── SERVICES & CATEGORIES ──
   if (method === 'get' && (path === '/services' || path === '/services/public')) {
-    return await listCollection('Services')
+    return await listCollection('ServicesV2')
   }
   if (method === 'post' && path === '/services') {
     const id = uid('svc')
-    return await upsertDoc('Services', id, { price_rules: [], ...body })
+    return await upsertDoc('ServicesV2', id, { price_rules: [], ...body })
   }
   if (method === 'patch' && /^\/services\/[^/]+$/.test(path)) {
-    return await patchDoc('Services', path.split('/')[2], body)
+    return await patchDoc('ServicesV2', path.split('/')[2], body)
   }
   if (method === 'delete' && /^\/services\/[^/]+$/.test(path)) {
-    return await removeDoc('Services', path.split('/')[2])
+    return await removeDoc('ServicesV2', path.split('/')[2])
   }
   if (method === 'post' && /^\/services\/[^/]+\/price-rules$/.test(path)) {
     const svcId = path.split('/')[2]
-    const svc = await getById('Services', svcId)
+    const svc = await getById('ServicesV2', svcId)
     const rule = { id: uid('pr'), ...body }
     const rules = [...(svc?.price_rules || []), rule]
-    await patchDoc('Services', svcId, { price_rules: rules })
+    await patchDoc('ServicesV2', svcId, { price_rules: rules })
     return rule
   }
   if (method === 'get' && path === '/service-categories') {
-    const svcs = await listCollection('Services')
+    const svcs = await listCollection('ServicesV2')
     const saved = await listCollection('ServiceCategories').catch(() => [])
     return [...new Set([...svcs.map((s) => s.category), ...saved.map((c) => c.name)].filter(Boolean))].sort()
   }
@@ -611,24 +611,24 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
     const from = body?.old_name || body?.from || body?.source
     const to = body?.new_name || body?.to || body?.target
     if (from && to && from !== to) {
-      const svcs = await listCollection('Services')
-      await Promise.all(svcs.filter((s) => s.category === from).map((s) => patchDoc('Services', s.id, { category: to })))
+      const svcs = await listCollection('ServicesV2')
+      await Promise.all(svcs.filter((s) => s.category === from).map((s) => patchDoc('ServicesV2', s.id, { category: to })))
     }
     return { ok: true }
   }
   if (method === 'post' && path === '/service-categories/merge') {
     const { source, target } = body || {}
     if (source && target && source !== target) {
-      const svcs = await listCollection('Services')
-      await Promise.all(svcs.filter((s) => s.category === source).map((s) => patchDoc('Services', s.id, { category: target })))
+      const svcs = await listCollection('ServicesV2')
+      await Promise.all(svcs.filter((s) => s.category === source).map((s) => patchDoc('ServicesV2', s.id, { category: target })))
     }
     return { ok: true }
   }
   if (method === 'delete' && path === '/service-categories') {
     const name = body?.name || params?.name
     if (name) {
-      const svcs = await listCollection('Services')
-      await Promise.all(svcs.filter((s) => s.category === name).map((s) => patchDoc('Services', s.id, { category: 'Repair' })))
+      const svcs = await listCollection('ServicesV2')
+      await Promise.all(svcs.filter((s) => s.category === name).map((s) => patchDoc('ServicesV2', s.id, { category: 'Repair' })))
     }
     return { ok: true }
   }

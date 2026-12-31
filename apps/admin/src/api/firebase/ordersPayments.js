@@ -358,7 +358,7 @@ export async function handleOrdersAndPayments(method, path, body = {}, params = 
       const nowMs = Date.now()
 
       if (isRepairItem) {
-        const masterServices = await listCollection('Services')
+        const masterServices = await listCollection('ServicesV2')
         const activeSvcs = (item.services || []).filter((s) => !['Returned', 'Void', 'Voided'].includes(s.status))
         if (activeSvcs.length > 0) {
           let hasActiveWarranty = false
@@ -492,7 +492,7 @@ export async function handleOrdersAndPayments(method, path, body = {}, params = 
         throw apiErr(422, 'Service already returned.')
       }
       // Check service warranty expiration against collected_at + warranty_days
-      const masterServices = await listCollection('Services')
+      const masterServices = await listCollection('ServicesV2')
       const sName = String(svc.service_name || svc.service || '').trim().toLowerCase()
       const master = masterServices.find(
         (m) => (svc.service_id && String(m.id) === String(svc.service_id)) || String(m.name || '').trim().toLowerCase() === sName
