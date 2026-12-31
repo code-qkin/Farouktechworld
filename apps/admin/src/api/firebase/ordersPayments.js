@@ -864,6 +864,65 @@ export async function handleOrdersAndPayments(method, path, body = {}, params = 
     const items = []
     const historyTickets = []
 
+    // O(1) lookup maps (eliminates 8,800 x 11,800 = 104M inner-loop iterations)
+    const partsByServiceId = new Map()
+    const partsByItemId = new Map()
+    for (const p of partsUsed) {
+      const sid = p.order_service_id || p.service_id
+      if (sid) {
+        const k = String(sid)
+        if (!partsByServiceId.has(k)) partsByServiceId.set(k, [])
+        partsByServiceId.get(k).push(p)
+      } else if (p.order_item_id) {
+        const k = String(p.order_item_id)
+        if (!partsByItemId.has(k)) partsByItemId.set(k, [])
+        partsByItemId.get(k).push(p)
+      }
+    }
+    const spoiltByServiceId = new Map()
+    for (const sp of spoiltParts) {
+      const sid = sp.order_service_id || sp.service_id
+      if (!sid) continue
+      const k = String(sid)
+      if (!spoiltByServiceId.has(k)) spoiltByServiceId.set(k, [])
+      spoiltByServiceId.get(k).push(sp)
+    }
+    const justsByServiceId = new Map()
+    for (const j of justifications) {
+      const sid = j.order_service_id || j.service_id
+      if (!sid) continue
+      const k = String(sid)
+      if (!justsByServiceId.has(k)) justsByServiceId.set(k, [])
+      justsByServiceId.get(k).push(j)
+    }
+
+    const getPartsForService = (s, item) => {
+      const seen = new Set()
+      const merged = []
+      const pushPart = (p) => {
+        if (!p) return
+        const name = p.part_name || p.partName || p.name || 'Part'
+        const qty = Number(p.qty ?? p.quantity ?? 1) || 1
+        const dedupKey = p.id ? `id:${p.id}` : `nk:${String(name).toLowerCase()}|${qty}`
+        if (seen.has(dedupKey)) return
+        seen.add(dedupKey)
+        merged.push({
+          ...p,
+          part_name: name,
+          qty,
+          quantity: qty,
+          part_type: p.part_type || 'normal',
+        })
+      }
+      for (const p of partsByServiceId.get(String(s.id)) || []) pushPart(p)
+      for (const p of partsByItemId.get(String(item.id)) || []) pushPart(p)
+      if (Array.isArray(s.parts_used)) s.parts_used.forEach(pushPart)
+      if (Array.isArray(s.partsUsed)) s.partsUsed.forEach(pushPart)
+      if (Array.isArray(item.parts_used)) item.parts_used.forEach(pushPart)
+      if (Array.isArray(item.partsUsed)) item.partsUsed.forEach(pushPart)
+      return merged
+    }
+
     for (const o of sorted) {
       if (o.status === 'Void') continue
       const isOrderClosed = o.status === 'Collected' || o.status === 'Completed'
@@ -898,7 +957,7 @@ export async function handleOrdersAndPayments(method, path, body = {}, params = 
               device: deviceName,
               color: item.device_color || '',
               services: pendingSvcs.map((s) => {
-                const justs = justifications.filter((j) => String(j.order_service_id) === String(s.id))
+                const justs = justsByServiceId.get(String(s.id)) || []
                 const approvedJust = justs.find((j) => j.status === 'approved') || null
                 const pendingJust = justs.find((j) => j.status === 'pending') || null
                 return {
@@ -910,8 +969,8 @@ export async function handleOrdersAndPayments(method, path, body = {}, params = 
                   condition: item.condition || '',
                   created_at: o.created_at,
                   updated_at: s.completed_at || o.created_at,
-                  parts_used: partsUsed.filter((p) => String(p.order_service_id) === String(s.id)),
-                  spoilt_parts: spoiltParts.filter((sp) => String(sp.order_service_id) === String(s.id)),
+                  parts_used: getPartsForService(s, item),
+                  spoilt_parts: spoiltByServiceId.get(String(s.id)) || [],
                   no_part_justification: approvedJust || pendingJust || null,
                   has_approved_justification: Boolean(approvedJust),
                   has_pending_justification: Boolean(pendingJust),
@@ -945,10 +1004,8 @@ export async function handleOrdersAndPayments(method, path, body = {}, params = 
           color: first.item.device_color || '',
           services: matchedHistoryItems.flatMap(({ item, doneSvcs, deviceName }) =>
             doneSvcs.map((s) => {
-              const loggedParts = partsUsed
-                .filter((p) => String(p.order_service_id) === String(s.id))
-                .map((p) => ({ ...p, qty: p.qty ?? p.quantity ?? 1, part_type: p.part_type || 'normal' }))
-              const just = justifications.find((j) => String(j.order_service_id) === String(s.id)) || null
+              const loggedParts = getPartsForService(s, item)
+              const just = (justsByServiceId.get(String(s.id)) || [])[0] || null
               return {
                 ...s,
                 status: 'Completed',

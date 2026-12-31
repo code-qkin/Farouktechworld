@@ -830,12 +830,21 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
     const itemId = path.split('/')[2]
     const id = uid('pu')
     const qty = Math.max(1, Number(body.qty ?? body.quantity) || 1)
-    let partName = body.part_name || 'Part'
+    let partName = String(body.part_name || '').trim() || 'Part'
     if (body.inventory_id) {
       const updatedInv = await adjustInventoryStock(body.inventory_id, -qty)
       if (updatedInv?.name) partName = updatedInv.name
     }
-    const created = await upsertDoc('PartsUsed', id, { order_item_id: itemId, part_name: partName, quantity: qty, qty, ...body, created_at: new Date().toISOString() })
+    const created = await upsertDoc('PartsUsed', id, {
+      ...body,
+      order_item_id: itemId,
+      order_service_id: body.order_service_id || body.service_id || null,
+      part_name: partName,
+      part_type: body.part_type || 'normal',
+      quantity: qty,
+      qty,
+      created_at: new Date().toISOString(),
+    })
     await logActivity('part.logged', `Logged ${qty}× "${partName}" on ${body.ticket_id || itemId}`, { ticket_id: body.ticket_id || null, entity_type: 'part_used', entity_id: id })
     return created
   }
