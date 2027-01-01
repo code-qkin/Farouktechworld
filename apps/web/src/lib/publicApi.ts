@@ -23,6 +23,7 @@ export interface PublicPart {
   id: string | number
   name: string
   category: string
+  subcategory?: string
   model?: string
   price: number
   quantity?: number
@@ -32,6 +33,7 @@ export interface PublicPart {
 export interface PublicPartsResponse {
   parts: PublicPart[]
   categories: string[]
+  subcategories: string[]
   total: number
   page: number
   perPage: number
@@ -121,11 +123,12 @@ export async function fetchPublicServices(): Promise<PublicService[]> {
 export async function fetchPublicParts(params: {
   search?: string
   category?: string
+  subcategory?: string
   inStockOnly?: boolean
   page?: number
   perPage?: number
 } = {}): Promise<PublicPartsResponse> {
-  const { search = '', category = 'all', inStockOnly = false, page = 1, perPage = 24 } = params
+  const { search = '', category = 'all', subcategory = 'all', inStockOnly = false, page = 1, perPage = 24 } = params
   const db = getClientDb()
 
   if (db) {
@@ -139,6 +142,7 @@ export async function fetchPublicParts(params: {
               id: d.id,
               name: data.name || 'Part',
               category: data.category || 'Accessories',
+              subcategory: String(data.subcategory || '').trim(),
               model: data.device_model || data.model || '',
               price: Number(data.selling_price ?? data.price ?? 0),
               inStock: Boolean(data.inStock),
@@ -148,17 +152,28 @@ export async function fetchPublicParts(params: {
         const categories = [...new Set(all.map((p) => p.category).filter(Boolean))].sort()
         let filtered = all
         if (category !== 'all') filtered = filtered.filter((p) => p.category.toLowerCase() === category.toLowerCase())
+        const subcategories = category !== 'all'
+          ? [...new Set(filtered.map((p) => p.subcategory || '').filter(Boolean))].sort()
+          : []
+        if (subcategory !== 'all') {
+          filtered = filtered.filter((p) => (p.subcategory || '').toLowerCase() === subcategory.toLowerCase())
+        }
         if (inStockOnly) filtered = filtered.filter((p) => p.inStock)
         if (search.trim()) {
           const q = search.trim().toLowerCase()
           filtered = filtered.filter(
-            (p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.model || '').toLowerCase().includes(q)
+            (p) =>
+              p.name.toLowerCase().includes(q) ||
+              p.category.toLowerCase().includes(q) ||
+              (p.subcategory || '').toLowerCase().includes(q) ||
+              (p.model || '').toLowerCase().includes(q)
           )
         }
         const start = (page - 1) * perPage
         return {
           parts: filtered.slice(start, start + perPage),
           categories,
+          subcategories,
           total: filtered.length,
           page,
           perPage,
@@ -177,12 +192,15 @@ export async function fetchPublicParts(params: {
       per_page: String(perPage),
       category,
     })
+    if (subcategory !== 'all') qs.set('subcategory', subcategory)
     if (search.trim()) qs.set('search', search.trim())
     if (inStockOnly) qs.set('in_stock', '1')
     const res = await fetch(`/api/catalog?${qs.toString()}`)
     if (res.ok) {
       const data = await res.json()
-      if (Array.isArray(data.parts)) return data
+      if (Array.isArray(data.parts)) {
+        return { subcategories: [], ...data }
+      }
     }
   } catch {
     // fallback
@@ -191,6 +209,7 @@ export async function fetchPublicParts(params: {
   return {
     parts: MOCK_PUBLIC_PARTS,
     categories: [...new Set(MOCK_PUBLIC_PARTS.map((p) => p.category))],
+    subcategories: [],
     total: MOCK_PUBLIC_PARTS.length,
     page: 1,
     perPage,

@@ -182,6 +182,7 @@ export async function syncPublicCatalogItem(item) {
       id: String(item.id),
       name: item.name || 'Part',
       category: item.category || 'Accessories',
+      subcategory: String(item.subcategory || '').trim(),
       device_model: item.device_model || item.model || '',
       selling_price: price,
       inStock: Number(item.quantity ?? 0) > 0,

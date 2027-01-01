@@ -752,22 +752,48 @@ function resolveMockGet(url, config = {}) {
     const map = new Map()
     for (const i of MOCK_INVENTORY) {
       const cat = i.category || 'Uncategorized'
-      const cur = map.get(cat) || { category_name: cat, total_skus: 0, total_units: 0 }
+      const sub = String(i.subcategory || '').trim()
+      const cur = map.get(cat) || { category_name: cat, total_skus: 0, total_stock: 0, _subMap: new Map() }
       cur.total_skus += 1
-      cur.total_units += Number(i.quantity) || 0
+      cur.total_stock += Number(i.quantity) || 0
+      if (sub) {
+        const se = cur._subMap.get(sub) || { name: sub, total_skus: 0, total_stock: 0 }
+        se.total_skus += 1
+        se.total_stock += Number(i.quantity) || 0
+        cur._subMap.set(sub, se)
+      }
       map.set(cat, cur)
     }
-    return [...map.values()].sort((a, b) => b.total_skus - a.total_skus)
+    const categories = [...map.values()]
+      .map(({ _subMap, ...rest }) => ({
+        ...rest,
+        subcategories: [..._subMap.values()].sort((a, b) => a.name.localeCompare(b.name)),
+      }))
+      .sort((a, b) => a.category_name.localeCompare(b.category_name))
+    return { categories }
   }
   if (path === '/inventory/public' || path === '/inventory') {
     const params = config?.params || {}
-    let list = MOCK_INVENTORY.map(i => ({ ...i, low_stock_threshold: i.min_stock || 3, model: i.device_model }))
+    let list = MOCK_INVENTORY.map(i => ({ ...i, subcategory: String(i.subcategory || '').trim(), low_stock_threshold: i.min_stock || 3, model: i.device_model }))
     if (params.search) {
       const q = String(params.search).toLowerCase()
-      list = list.filter(i => String(i.name || '').toLowerCase().includes(q) || String(i.category || '').toLowerCase().includes(q) || String(i.model || '').toLowerCase().includes(q))
+      list = list.filter(i =>
+        String(i.name || '').toLowerCase().includes(q) ||
+        String(i.category || '').toLowerCase().includes(q) ||
+        String(i.subcategory || '').toLowerCase().includes(q) ||
+        String(i.model || '').toLowerCase().includes(q)
+      )
     }
     if (params.type && params.type !== 'all') {
       list = list.filter(i => i.category === params.type || i.type === params.type)
+    }
+    if (params.subcategory && params.subcategory !== 'all') {
+      const subFilter = String(params.subcategory).trim()
+      if (subFilter === '__none__') {
+        list = list.filter(i => !String(i.subcategory || '').trim())
+      } else {
+        list = list.filter(i => String(i.subcategory || '').trim().toLowerCase() === subFilter.toLowerCase())
+      }
     }
     if (params.device && params.device !== 'all') {
       const dq = String(params.device).toLowerCase()
@@ -2348,6 +2374,7 @@ function resolveMockMutation(method, url, body = {}) {
       const model = String(row.model || '').trim()
       const variant = String(row.variant || '').trim()
       const category = String(row.category || 'General').trim() || 'General'
+      const subcategory = String(row.subcategory || '').trim()
       const cleanedName = cleanPartName(row.name, model)
 
       totalCost += cost * qty
@@ -2370,6 +2397,7 @@ function resolveMockMutation(method, url, body = {}) {
         if (cost > 0) inv.cost_price = cost
         if (selling > 0) inv.selling_price = selling
         if (category && !inv.category) inv.category = category
+        if (subcategory) inv.subcategory = subcategory
         if (cleanedName) inv.name = cleanedName
       } else {
         inv = {
@@ -2380,6 +2408,7 @@ function resolveMockMutation(method, url, body = {}) {
           variant,
           type: category,
           category,
+          subcategory,
           quantity: qty,
           cost_price: cost,
           selling_price: selling,
@@ -2397,6 +2426,7 @@ function resolveMockMutation(method, url, body = {}) {
         model,
         variant,
         category,
+        subcategory,
         quantity: qty,
         cost_price: cost,
         selling_price: selling,
@@ -2458,6 +2488,60 @@ function resolveMockMutation(method, url, body = {}) {
     if (idx === -1) throw apiError(404, 'Stock batch not found.')
     MOCK_STOCK_BATCHES.splice(idx, 1)
     return { message: 'Stock batch deleted successfully.' }
+  }
+  if (method === 'post' && path === '/inventory') {
+    const rec = {
+      id: `inv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: body.name || 'Item',
+      model: body.model || body.device_model || '',
+      device_model: body.model || body.device_model || '',
+      variant: body.variant || '',
+      category: body.category || 'General',
+      subcategory: String(body.subcategory || '').trim(),
+      type: body.type || body.category || 'Product',
+      quantity: Number(body.quantity ?? body.stock) || 0,
+      cost_price: Number(body.cost_price ?? body.cost) || 0,
+      selling_price: Number(body.selling_price ?? body.price) || 0,
+      low_stock_threshold: Number(body.low_stock_threshold ?? body.min_stock) || 2,
+      created_at: new Date().toISOString(),
+    }
+    MOCK_INVENTORY.unshift(rec)
+    return rec
+  }
+  if ((method === 'put' || method === 'patch') && /^\/inventory\/[^/]+$/.test(path)) {
+    const id = path.split('/')[2]
+    const inv = MOCK_INVENTORY.find(i => String(i.id) === String(id))
+    if (!inv) throw apiError(404, 'Inventory item not found.')
+    Object.assign(inv, body)
+    if ('subcategory' in body) inv.subcategory = String(body.subcategory || '').trim()
+    return inv
+  }
+  if (method === 'put' && path === '/subcategories/rename') {
+    const cat = String(body?.category || '').trim()
+    const oldName = String(body?.old_name || '').trim()
+    const newName = String(body?.new_name || '').trim()
+    if (!cat || !oldName || !newName) throw apiError(422, 'Category, old name, and new name are required.')
+    let updated = 0
+    for (const inv of MOCK_INVENTORY) {
+      if (String(inv.category || '').trim().toLowerCase() === cat.toLowerCase() && String(inv.subcategory || '').trim().toLowerCase() === oldName.toLowerCase()) {
+        inv.subcategory = newName
+        updated++
+      }
+    }
+    return { message: `Renamed subcategory "${oldName}" to "${newName}" (${updated} items).`, updated_count: updated }
+  }
+  if (method === 'delete' && path === '/subcategories') {
+    const cat = String(body?.category || '').trim()
+    const name = String(body?.name || '').trim()
+    if (!cat || !name) throw apiError(422, 'Category and subcategory name are required.')
+    let updated = 0
+    for (const inv of MOCK_INVENTORY) {
+      if (String(inv.category || '').trim().toLowerCase() === cat.toLowerCase() && String(inv.subcategory || '').trim().toLowerCase() === name.toLowerCase()) {
+        inv.subcategory = ''
+        updated++
+      }
+    }
+    return { message: `Cleared subcategory "${name}" from ${updated} items.`, updated_count: updated }
   }
   return { ok: true, message: 'Changes saved.', data: body }
 }

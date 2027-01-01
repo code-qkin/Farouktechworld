@@ -36,6 +36,7 @@ function filterInventoryItems(allItems, params = {}) {
         String(i.name || '').toLowerCase().includes(q) ||
         String(i.sku || '').toLowerCase().includes(q) ||
         String(i.category || i.type || '').toLowerCase().includes(q) ||
+        String(i.subcategory || '').toLowerCase().includes(q) ||
         String(i.model || i.device_model || '').toLowerCase().includes(q) ||
         String(i.variant || '').toLowerCase().includes(q)
     )
@@ -51,6 +52,15 @@ function filterInventoryItems(allItems, params = {}) {
       const norm = normalizeCategory(i.category || i.type || 'General').toLowerCase()
       return raw === targetRaw || norm === targetNorm
     })
+  }
+  if (params.subcategory && params.subcategory !== 'all') {
+    const subFilter = String(params.subcategory).trim()
+    if (subFilter === '__none__') {
+      items = items.filter((i) => !String(i.subcategory || '').trim())
+    } else {
+      const targetSub = subFilter.toLowerCase()
+      items = items.filter((i) => String(i.subcategory || '').trim().toLowerCase() === targetSub)
+    }
   }
   if (params.stock && params.stock !== 'all') {
     items = items.filter((i) => {
@@ -157,6 +167,18 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
   if (method === 'get' && path === '/inventory/stats') {
     const allItems = await listCollection('Inventory')
     const categories = [...new Set(allItems.map((i) => i.category || i.type).filter(Boolean))].sort()
+    const subMap = new Map()
+    for (const i of allItems) {
+      const cat = String(i.category || i.type || 'General').trim() || 'General'
+      const sub = String(i.subcategory || '').trim()
+      if (!sub) continue
+      if (!subMap.has(cat)) subMap.set(cat, new Set())
+      subMap.get(cat).add(sub)
+    }
+    const subcategories_by_category = {}
+    for (const [cat, set] of subMap.entries()) {
+      subcategories_by_category[cat] = [...set].sort((a, b) => a.localeCompare(b))
+    }
     const items = filterInventoryItems(allItems, params)
     let total_stock = 0, cost_value = 0, selling_value = 0, low_stock = 0, out_of_stock = 0
     for (const i of items) {
@@ -168,7 +190,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
       if (qty <= 0) out_of_stock += 1
       else if (qty <= min) low_stock += 1
     }
-    return { total_skus: items.length, total_stock, cost_value, selling_value, low_stock, out_of_stock, categories }
+    return { total_skus: items.length, total_stock, cost_value, selling_value, low_stock, out_of_stock, categories, subcategories_by_category }
   }
 
   if (method === 'get' && (path === '/inventory' || path === '/inventory/public')) {
@@ -177,6 +199,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
     const normalized = items.map((i) => ({
       ...i,
       category: i.category || i.type || 'General',
+      subcategory: String(i.subcategory || '').trim(),
       low_stock_threshold: i.low_stock_threshold ?? i.min_stock ?? 3,
       model: i.model || i.device_model || 'Universal',
     }))
@@ -235,6 +258,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
     const map = new Map()
     for (const i of inv) {
       const cat = String(i.category || i.type || 'General').trim() || 'General'
+      const sub = String(i.subcategory || '').trim()
       if (!map.has(cat)) {
         map.set(cat, {
           category_name: cat,
@@ -244,6 +268,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
           out_of_stock: 0,
           cost_value: 0,
           selling_value: 0,
+          _subMap: new Map(),
         })
       }
       const entry = map.get(cat)
@@ -255,9 +280,55 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
       entry.selling_value += qty * (Number(i.selling_price) || 0)
       if (qty <= 0) entry.out_of_stock += 1
       else if (qty <= min) entry.low_stock += 1
+      if (sub) {
+        if (!entry._subMap.has(sub)) {
+          entry._subMap.set(sub, { name: sub, total_skus: 0, total_stock: 0 })
+        }
+        const se = entry._subMap.get(sub)
+        se.total_skus += 1
+        se.total_stock += qty
+      }
     }
-    const categories = Array.from(map.values()).sort((a, b) => a.category_name.localeCompare(b.category_name))
+    const categories = Array.from(map.values())
+      .map(({ _subMap, ...rest }) => ({
+        ...rest,
+        subcategories: Array.from(_subMap.values()).sort((a, b) => a.name.localeCompare(b.name)),
+      }))
+      .sort((a, b) => a.category_name.localeCompare(b.category_name))
     return { categories }
+  }
+  if (method === 'put' && path === '/subcategories/rename') {
+    const category = String(body?.category || '').trim()
+    const from = String(body?.old_name || body?.from || '').trim()
+    const to = String(body?.new_name || body?.to || '').trim()
+    if (category && from && to && from !== to) {
+      const inv = await listCollection('Inventory')
+      const matches = inv.filter(
+        (i) =>
+          (i.category || i.type || 'General') === category &&
+          String(i.subcategory || '').trim().toLowerCase() === from.toLowerCase()
+      )
+      await Promise.all(matches.map((i) => patchDoc('Inventory', i.id, { subcategory: to })))
+      await logActivity('subcategory.renamed', `Renamed subcategory "${category} › ${from}" to "${to}" (${matches.length} items)`)
+      return { ok: true, message: `Renamed subcategory "${from}" to "${to}" (${matches.length} items).` }
+    }
+    return { ok: true, message: 'No items changed.' }
+  }
+  if (method === 'delete' && path === '/subcategories') {
+    const category = String(body?.category || params?.category || '').trim()
+    const name = String(body?.name || body?.subcategory || params?.name || '').trim()
+    if (category && name) {
+      const inv = await listCollection('Inventory')
+      const matches = inv.filter(
+        (i) =>
+          (i.category || i.type || 'General') === category &&
+          String(i.subcategory || '').trim().toLowerCase() === name.toLowerCase()
+      )
+      await Promise.all(matches.map((i) => patchDoc('Inventory', i.id, { subcategory: '' })))
+      await logActivity('subcategory.cleared', `Cleared subcategory "${category} › ${name}" (${matches.length} items)`)
+      return { ok: true, message: `Cleared subcategory "${name}" from ${matches.length} item(s).` }
+    }
+    return { ok: true, message: 'No items changed.' }
   }
   if (method === 'post' && path === '/categories/merge') {
     const source = body?.source_category || body?.source
@@ -380,6 +451,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
       const model = String(row.model || '').trim()
       const variant = String(row.variant || '').trim()
       const category = String(row.category || 'General').trim() || 'General'
+      const subcategory = String(row.subcategory || '').trim()
       const cleanedName = cleanPartName(row.name, model)
 
       totalCost += cost * qty
@@ -394,12 +466,14 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
       let invId
       let finalSelling = selling
       let finalCategory = category
+      let finalSubcategory = subcategory
       let finalModel = model || 'Universal'
 
       if (inv) {
         invId = inv.id
         finalSelling = selling > 0 ? selling : Number(inv.selling_price || 0)
         finalCategory = inv.category || category
+        finalSubcategory = subcategory || String(inv.subcategory || '').trim()
         finalModel = inv.model || inv.device_model || finalModel
         const updatePayload = {
           quantity: firestoreIncrement(qty),
@@ -411,6 +485,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
           updatePayload.category = category
           updatePayload.type = category
         }
+        if (subcategory) updatePayload.subcategory = subcategory
         if (cleanedName) updatePayload.name = cleanedName
         batchOps.push({ type: 'set', col: 'Inventory', id: invId, data: updatePayload, merge: true })
       } else {
@@ -423,6 +498,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
           variant,
           type: category,
           category,
+          subcategory,
           quantity: qty,
           cost_price: cost,
           selling_price: selling,
@@ -446,6 +522,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
             id: String(invId),
             name: cleanedName || 'Part',
             category: finalCategory || 'Accessories',
+            subcategory: finalSubcategory,
             device_model: finalModel,
             selling_price: finalSelling,
             inStock: true,
@@ -460,6 +537,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
         model,
         variant,
         category,
+        subcategory: finalSubcategory,
         quantity: qty,
         cost_price: cost,
         selling_price: selling,

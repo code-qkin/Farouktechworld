@@ -88,6 +88,7 @@ export const useAdminStore = defineStore('admin', () => {
   const orderPay = ref('all')
   const invSearch = ref('')
   const invCat = ref('all')
+  const invSubcat = ref('all')
   const invStock = ref('all')
   const invDevice = ref('all')
   const custSearch = ref('')
@@ -277,6 +278,7 @@ export const useAdminStore = defineStore('admin', () => {
   function mapInventory(i) {
     return {
       ...i,
+      subcategory: String(i.subcategory || '').trim(),
       price: i.selling_price,
       cost: i.cost_price,
       stock: i.quantity,
@@ -303,21 +305,21 @@ export const useAdminStore = defineStore('admin', () => {
     }
   }
 
-  async function fetchInvStats({ search = '', type = 'all', stock = 'all', device = 'all' } = {}) {
+  async function fetchInvStats({ search = '', type = 'all', subcategory = 'all', stock = 'all', device = 'all' } = {}) {
     try {
-      const { data } = await http.get('/inventory/stats', { params: { search, type, stock, device } })
+      const { data } = await http.get('/inventory/stats', { params: { search, type, subcategory, stock, device } })
       invStats.value = data
     } catch (err) {
       console.error('Error fetching inv stats:', err)
     }
   }
 
-  async function fetchInventory({ page = 1, search = '', type = 'all', stock = 'all', device = 'all', perPage = 30 } = {}) {
+  async function fetchInventory({ page = 1, search = '', type = 'all', subcategory = 'all', stock = 'all', device = 'all', perPage = 30 } = {}) {
     invLoading.value = true
-    fetchInvStats({ search, type, stock, device })
+    fetchInvStats({ search, type, subcategory, stock, device })
     try {
       const { data } = await http.get('/inventory', {
-        params: { page, per_page: perPage, search, type, stock, device }
+        params: { page, per_page: perPage, search, type, subcategory, stock, device }
       })
       inventory.value = (data.data ?? data).map(mapInventory)
       invFullyLoaded.value = false
@@ -1597,6 +1599,20 @@ async function fetchUsers() {
     return data
   }
 
+  async function renameSubcategory(category, oldName, newName) {
+    const { data } = await http.put('/subcategories/rename', { category, old_name: oldName, new_name: newName })
+    await Promise.all([fetchCategories(), fetchInventory(), fetchInvStats()])
+    toast('success', data.message)
+    return data
+  }
+
+  async function deleteSubcategory(category, name) {
+    const { data } = await http.delete('/subcategories', { data: { category, name } })
+    await Promise.all([fetchCategories(), fetchInventory(), fetchInvStats()])
+    toast('success', data.message)
+    return data
+  }
+
   // ── SERVICE CATEGORIES ─────────────────────────────────────────────────────
   const serviceCategories = ref([])
   const serviceCategoriesLoading = ref(false)
@@ -1754,7 +1770,7 @@ async function fetchUsers() {
     orders, inventory, services, customers, rawCustomers, staff, settings, stockBatches, stockBatchesLoading,
     revenueHidden, stockValueHidden, hideMoney, technicians, devicesStats,
     orderSearch, orderTime, orderFromDate, orderToDate, orderStatus, orderType, orderPay,
-    invSearch, invCat, invStock, invDevice, custSearch,
+    invSearch, invCat, invSubcat, invStock, invDevice, custSearch,
     ordersLoading, invLoading, invFullyLoaded, customersLoading, devicesLoading, ordersMeta, invMeta, devicesMeta, dashStats, invStats, orderFilterStats,
     posOpen, posLoading, posData,
     payOpen, payLoading, payAmount, payMethod, payNote, payOrderId,
@@ -1787,7 +1803,7 @@ async function fetchUsers() {
     voidService, voidItem, requestVoid, returnService, reworkService, returnItem, markItemCollected, unmarkItemCollected, markAllCollected, unmarkAllCollected, deletePayment, resetOrderPayments, linkPayment, editOrder, requestEditOrder,
     markItemPaid, updateServiceDiscount, updateItemDiscount, updateOrderDiscount,
     addInventoryItem, updateInventoryItem, deleteInventoryItem, fetchStockBatches, updateStockBatch, deleteStockBatch, rollbackStockBatch, previewStockBatch, batchImportInventory, batchDeleteInventory, batchUpdateInventory,
-    categories, categoriesLoading, fetchCategories, renameCategory, mergeCategories, deleteCategory,
+    categories, categoriesLoading, fetchCategories, renameCategory, mergeCategories, deleteCategory, renameSubcategory, deleteSubcategory,
     serviceCategories, serviceCategoriesLoading, fetchServiceCategories, createServiceCategory, renameServiceCategory, mergeServiceCategories, deleteServiceCategory,
     fetchRoles, fetchRoleModules, fetchModuleCatalog: fetchRoleModules, createRole, updateRole, deleteRole,
     showConfirm, hideConfirm, fetchTechnicians, fetchActivityLogs,

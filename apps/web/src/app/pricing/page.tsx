@@ -22,6 +22,8 @@ export default function PricingPage() {
   const [parts, setParts] = useState<PublicPart[]>([])
   const [categories, setCategories] = useState<string[]>([])
   const [selectedCategory, setSelectedCategory] = useState('all')
+  const [subcategories, setSubcategories] = useState<string[]>([])
+  const [selectedSubcategory, setSelectedSubcategory] = useState('all')
   const [inStockOnly, setInStockOnly] = useState(true)
   const [partsPage, setPartsPage] = useState(1)
   const [partsLastPage, setPartsLastPage] = useState(1)
@@ -49,6 +51,7 @@ export default function PricingPage() {
     fetchPublicParts({
       search: tab === 'parts' ? query : '',
       category: selectedCategory,
+      subcategory: selectedCategory !== 'all' ? selectedSubcategory : 'all',
       inStockOnly,
       page: partsPage,
       perPage: 24,
@@ -56,6 +59,7 @@ export default function PricingPage() {
       .then((res) => {
         setParts(res.parts)
         setCategories(res.categories)
+        setSubcategories(res.subcategories || [])
         setPartsTotal(res.total)
         setPartsLastPage(res.lastPage)
       })
@@ -63,7 +67,7 @@ export default function PricingPage() {
         setPartsError('Could not load store parts and accessories right now. Please try again.')
       })
       .finally(() => setPartsLoading(false))
-  }, [tab, query, selectedCategory, inStockOnly, partsPage])
+  }, [tab, query, selectedCategory, selectedSubcategory, inStockOnly, partsPage])
 
   useEffect(() => {
     loadServices()
@@ -369,6 +373,7 @@ export default function PricingPage() {
                   type="button"
                   onClick={() => {
                     setSelectedCategory('all')
+                    setSelectedSubcategory('all')
                     setPartsPage(1)
                   }}
                   className={`min-h-[40px] px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
@@ -385,6 +390,7 @@ export default function PricingPage() {
                     type="button"
                     onClick={() => {
                       setSelectedCategory(cat)
+                      setSelectedSubcategory('all')
                       setPartsPage(1)
                     }}
                     className={`min-h-[40px] px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
@@ -394,6 +400,42 @@ export default function PricingPage() {
                     }`}
                   >
                     {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {selectedCategory !== 'all' && subcategories.length > 0 && (
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedSubcategory('all')
+                    setPartsPage(1)
+                  }}
+                  className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                    selectedSubcategory === 'all'
+                      ? 'bg-accent text-white'
+                      : 'bg-paper-2 border border-rule text-ink-2 hover:border-ink'
+                  }`}
+                >
+                  All {selectedCategory}
+                </button>
+                {subcategories.map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSubcategory(sub)
+                      setPartsPage(1)
+                    }}
+                    className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                      selectedSubcategory === sub
+                        ? 'bg-accent text-white'
+                        : 'bg-paper-2 border border-rule text-ink-2 hover:border-ink'
+                    }`}
+                  >
+                    {sub}
                   </button>
                 ))}
               </div>
@@ -437,7 +479,7 @@ export default function PricingPage() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <span className="font-medium text-ink-muted truncate">
-                            {p.category}
+                            {p.category}{p.subcategory ? ` · ${p.subcategory}` : ''}
                           </span>
                           <span
                             className={`font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] shrink-0 ${
