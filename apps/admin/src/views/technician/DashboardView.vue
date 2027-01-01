@@ -2,13 +2,10 @@
   <div style="padding:20px;max-width:1400px;margin:0 auto;">
 
     <!-- Header -->
-    <div style="margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+    <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <h1 style="font-size:22px;font-weight:800;color:#0F172A;margin:0;">{{ greeting }}, {{ firstName }}</h1>
-          <Hand :size="20" style="color:#F59E0B;" />
-        </div>
-        <p style="font-size:13px;color:#64748B;margin:2px 0 0;">{{ today }}</p>
+        <h1 style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--admin-ink);margin:0;letter-spacing:-0.02em;">{{ greeting }}, {{ firstName }}</h1>
+        <p style="font-size:13px;color:var(--admin-muted);margin:3px 0 0;">{{ today }}</p>
       </div>
     </div>
 
@@ -20,45 +17,45 @@
 
     <!-- Stat cards -->
     <div v-if="loading && !hasLoadedOnce" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;">
-      <div v-for="i in 5" :key="i" class="skeleton-card" style="height:92px;border-radius:14px;border:1px solid #E2E8F0;"></div>
+      <div v-for="i in 5" :key="i" class="skeleton-card" style="height:92px;border-radius:14px;border:1px solid #E3DAD0;"></div>
     </div>
 
     <div v-else style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;">
       <div v-for="card in statCards" :key="card.label"
-        style="background:#fff;border-radius:14px;padding:16px;border:1px solid #E2E8F0;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        style="background:#fff;border-radius:14px;padding:16px;border:1px solid #E3DAD0;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <span style="font-size:11px;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:0.06em;">{{ card.label }}</span>
+          <span style="font-size:11px;font-weight:600;color:#766770;text-transform:uppercase;letter-spacing:0.06em;">{{ card.label }}</span>
           <div :style="`width:30px;height:30px;border-radius:8px;${card.iconBg};display:flex;align-items:center;justify-content:center;`">
             <component :is="card.icon" :size="14" :style="`color:${card.iconColor}`" />
           </div>
         </div>
-        <div style="font-size:26px;font-weight:800;color:#0F172A;line-height:1;">{{ card.value }}</div>
-        <div style="font-size:11px;color:#94A3B8;margin-top:4px;">{{ card.sub }}</div>
+        <div style="font-size:26px;font-weight:800;color:#1D1419;line-height:1;">{{ card.value }}</div>
+        <div style="font-size:11px;color:#766770;margin-top:4px;">{{ card.sub }}</div>
       </div>
 
       <!-- Performance mini-card -->
-      <div style="background:linear-gradient(135deg,#1E293B,#0F172A);border-radius:14px;padding:16px;color:#fff;box-shadow:0 4px 16px rgba(15,23,42,0.25);">
+      <div style="background:var(--admin-field);border:1px solid var(--admin-rule-dark);border-radius:14px;padding:16px;color:var(--admin-on-field);">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <span style="font-size:11px;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;">This Month</span>
-          <TrendingUp :size="14" style="color:#A78BFA;" />
+          <span style="font-size:12px;font-weight:600;color:var(--admin-on-field-muted);">This Month</span>
+          <TrendingUp :size="14" style="color:#D78BB0;" aria-hidden="true" />
         </div>
-        <div style="font-size:26px;font-weight:800;line-height:1;">{{ stats.completed_this_month ?? 0 }}</div>
-        <div style="font-size:11px;color:#64748B;margin-top:4px;">{{ stats.completed_total ?? 0 }} all time</div>
-        <div style="margin-top:10px;height:4px;background:#1E293B;border-radius:99px;overflow:hidden;">
-          <div :style="`height:100%;background:linear-gradient(90deg,#7C3AED,#A78BFA);border-radius:99px;width:${Math.min(100,(stats.completed_this_month??0)*10)}%;transition:width 0.6s;`"></div>
+        <div style="font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1;">{{ stats.completed_this_month ?? 0 }}</div>
+        <div style="font-size:11.5px;color:var(--admin-on-field-muted);margin-top:4px;">{{ stats.completed_total ?? 0 }} all time</div>
+        <div style="margin-top:10px;height:4px;background:var(--admin-field-elevated);border-radius:99px;overflow:hidden;">
+          <div :style="`height:100%;background:#D78BB0;border-radius:99px;width:${Math.min(100,(stats.completed_this_month??0)*10)}%;transition:transform 0.4s;`"></div>
         </div>
       </div>
     </div>
 
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
       <!-- Tab bar (pill style) -->
-      <div style="background:#fff;border-radius:14px;padding:6px;display:inline-flex;gap:4px;box-shadow:0 1px 3px rgba(15,23,42,0.07);border:1px solid #E2E8F0;">
+      <div style="background:#fff;border-radius:14px;padding:6px;display:inline-flex;gap:4px;box-shadow:0 1px 3px rgba(15,23,42,0.07);border:1px solid #E3DAD0;">
         <button v-for="tab in tabs" :key="tab.key" @click="switchTab(tab.key)"
           :style="activeTab === tab.key
-            ? 'padding:7px 18px;border-radius:10px;border:none;background:#7C3AED;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;box-shadow:0 2px 8px rgba(124,58,237,0.35);'
-            : 'padding:7px 18px;border-radius:10px;border:none;background:transparent;color:#64748B;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;'">
+            ? 'padding:7px 18px;border-radius:10px;border:none;background:#7A1E4E;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s .15s;box-shadow:0 2px 8px rgba(122,30,78,0.35);'
+            : 'padding:7px 18px;border-radius:10px;border:none;background:transparent;color:#766770;font-size:13px;font-weight:600;cursor:pointer;transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s .15s;'">
           {{ tab.label }}
-          <span v-if="tab.count > 0" :style="`display:inline-flex;align-items:center;justify-content:center;margin-left:6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;font-size:10px;font-weight:800;${activeTab===tab.key ? 'background:rgba(255,255,255,0.25);color:#fff' : 'background:#F1F5F9;color:#475569'}`">{{ tab.count }}</span>
+          <span v-if="tab.count > 0" :style="`display:inline-flex;align-items:center;justify-content:center;margin-left:6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;font-size:10px;font-weight:800;${activeTab===tab.key ? 'background:rgba(255,255,255,0.25);color:#fff' : 'background:#F4EFE8;color:#4A3D44'}`">{{ tab.count }}</span>
         </button>
       </div>
       
@@ -70,7 +67,7 @@
 
     <!-- Skeleton Loaders -->
     <div v-if="loading" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;">
-      <div v-for="i in 3" :key="i" style="background:#fff;border-radius:16px;padding:20px;border:1px solid #E2E8F0;">
+      <div v-for="i in 3" :key="i" style="background:#fff;border-radius:16px;padding:20px;border:1px solid #E3DAD0;">
         <div class="skeleton" style="height:14px;border-radius:6px;margin-bottom:10px;width:60%;"></div>
         <div class="skeleton" style="height:10px;border-radius:6px;margin-bottom:8px;width:40%;"></div>
         <div class="skeleton" style="height:40px;border-radius:10px;margin-top:16px;"></div>
@@ -81,37 +78,37 @@
     <!-- ── Work tab (Ticket-Grouped with Search, Filter & Pagination) ── -->
     <div v-else-if="activeTab === 'work'">
       <!-- Search & Filter Bar -->
-      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="background:#fff;border:1px solid #E3DAD0;border-radius:14px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div style="position:relative;flex:1;min-width:220px;">
-          <Search :size="14" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94A3B8;" />
+          <Search :size="14" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#766770;" />
           <input v-model="workSearch" @input="workPage = 1" placeholder="Search by ticket ID, customer, phone, device or service..."
-            style="width:100%;box-sizing:border-box;padding:8px 12px 8px 32px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;background:#fff;" />
+            style="width:100%;box-sizing:border-box;padding:8px 12px 8px 32px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;background:#fff;" />
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div style="display:inline-flex;background:#F1F5F9;padding:3px;border-radius:9px;gap:2px;">
+          <div style="display:inline-flex;background:#F4EFE8;padding:3px;border-radius:9px;gap:2px;">
             <button v-for="st in ['all', 'Pending', 'In Progress']" :key="st" @click="workStatusFilter = st; workPage = 1"
               :style="workStatusFilter === st
-                ? 'padding:5px 10px;border-radius:7px;border:none;background:#7C3AED;color:#fff;font-size:11px;font-weight:700;cursor:pointer;'
-                : 'padding:5px 10px;border-radius:7px;border:none;background:transparent;color:#64748B;font-size:11px;font-weight:600;cursor:pointer;'">
+                ? 'padding:5px 10px;border-radius:7px;border:none;background:#7A1E4E;color:#fff;font-size:11px;font-weight:700;cursor:pointer;'
+                : 'padding:5px 10px;border-radius:7px;border:none;background:transparent;color:#766770;font-size:11px;font-weight:600;cursor:pointer;'">
               {{ st === 'all' ? 'All' : st }}
             </button>
           </div>
           <select v-model.number="workPerPage" @change="workPage = 1"
-            style="padding:6px 10px;border:1px solid #E2E8F0;border-radius:8px;font-size:12px;font-weight:700;color:#334155;background:#fff;outline:none;cursor:pointer;">
+            style="padding:6px 10px;border:1px solid #E3DAD0;border-radius:8px;font-size:12px;font-weight:700;color:#334155;background:#fff;outline:none;cursor:pointer;">
             <option :value="12">12 / page</option>
             <option :value="24">24 / page</option>
             <option :value="48">48 / page</option>
           </select>
-          <span style="font-size:12px;font-weight:700;color:#0F172A;background:#F1F5F9;padding:4px 10px;border-radius:99px;">
+          <span style="font-size:12px;font-weight:700;color:#1D1419;background:#F4EFE8;padding:4px 10px;border-radius:99px;">
             {{ filteredWorkTickets.length }} Ticket{{ filteredWorkTickets.length !== 1 ? 's' : '' }}
           </span>
         </div>
       </div>
 
       <div v-if="paginatedWorkTickets.length === 0"
-        style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;background:#fff;border-radius:16px;border:1px solid #E2E8F0;">
-        <Briefcase :size="40" style="color:#CBD5E1;margin-bottom:12px;" />
-        <p style="color:#94A3B8;font-weight:600;font-size:14px;margin:0;">
+        style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;background:#fff;border-radius:16px;border:1px solid #E3DAD0;">
+        <Briefcase :size="40" style="color:#D2C5B8;margin-bottom:12px;" />
+        <p style="color:#766770;font-weight:600;font-size:14px;margin:0;">
           {{ workSearch || workStatusFilter !== 'all' ? 'No active tickets match your filter' : 'No services assigned to you yet' }}
         </p>
       </div>
@@ -119,40 +116,40 @@
       <TransitionGroup name="work" tag="div" v-else
         style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start;position:relative;">
         <div v-for="ticket in paginatedWorkTickets" :key="ticket.key"
-          style="background:#fff;border-radius:16px;border:1px solid #E2E8F0;box-shadow:0 1px 4px rgba(15,23,42,0.06);overflow:hidden;display:flex;flex-direction:column;">
+          style="background:#fff;border-radius:16px;border:1px solid #E3DAD0;box-shadow:0 1px 4px rgba(15,23,42,0.06);overflow:hidden;display:flex;flex-direction:column;">
 
           <!-- Ticket Header (shown ONCE per ticket/device) -->
-          <div style="padding:12px 16px 10px;border-bottom:1px solid #F1F5F9;background:#FAFBFD;">
+          <div style="padding:12px 16px 10px;border-bottom:1px solid #F4EFE8;background:#FAFBFD;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <code style="font-size:11px;font-weight:700;background:#fff;border:1px solid #E2E8F0;color:#6366F1;padding:2px 7px;border-radius:6px;letter-spacing:0.04em;">{{ ticket.ticket_id }}</code>
-                <span style="font-size:10px;font-weight:800;background:#F5F3FF;color:#7C3AED;padding:2px 8px;border-radius:99px;">
+                <code style="font-size:11px;font-weight:700;background:#fff;border:1px solid #E3DAD0;color:#6366F1;padding:2px 7px;border-radius:6px;letter-spacing:0.04em;">{{ ticket.ticket_id }}</code>
+                <span style="font-size:10px;font-weight:800;background:#F7EAF0;color:#7A1E4E;padding:2px 8px;border-radius:99px;">
                   {{ ticket.services.length }} service{{ ticket.services.length !== 1 ? 's' : '' }}
                 </span>
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                <span style="font-size:10px;color:#94A3B8;white-space:nowrap;">{{ timeAgo(ticket.created_at) }}</span>
+                <span style="font-size:10px;color:#766770;white-space:nowrap;">{{ timeAgo(ticket.created_at) }}</span>
                 <button @click="toggleTicketCollapse(ticket.key)" :title="collapsedTickets.has(ticket.key) ? 'Expand services' : 'Collapse services'"
-                  style="background:#fff;border:1px solid #E2E8F0;border-radius:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:#64748B;cursor:pointer;">
+                  style="background:#fff;border:1px solid #E3DAD0;border-radius:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:#766770;cursor:pointer;">
                   <ChevronDown :size="12" :style="collapsedTickets.has(ticket.key) ? 'transform:rotate(-90deg);transition:.2s' : 'transition:.2s'" />
                 </button>
               </div>
             </div>
             <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
-              <div style="font-size:13px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ticket.customer_name }}</div>
-              <div v-if="ticket.customer_phone" style="font-size:11px;color:#64748B;white-space:nowrap;flex-shrink:0;">{{ ticket.customer_phone }}</div>
+              <div style="font-size:13px;font-weight:700;color:#1D1419;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ticket.customer_name }}</div>
+              <div v-if="ticket.customer_phone" style="font-size:11px;color:#766770;white-space:nowrap;flex-shrink:0;">{{ ticket.customer_phone }}</div>
             </div>
             <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
-              <span style="display:inline-flex;align-items:center;gap:5px;background:#0F172A;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;">
+              <span style="display:inline-flex;align-items:center;gap:5px;background:#1D1419;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;">
                 <Smartphone :size="11" /> {{ ticket.hasMultipleDevices ? `${ticket.deviceList.length} Devices` : (ticket.device || 'Unknown device') }}
               </span>
-              <span v-if="ticket.color" style="display:inline-flex;align-items:center;gap:4px;background:#F1F5F9;color:#475569;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;">
+              <span v-if="ticket.color" style="display:inline-flex;align-items:center;gap:4px;background:#F4EFE8;color:#4A3D44;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;">
                 <Palette :size="10" /> {{ ticket.color }}
               </span>
-              <span v-if="ticket.passcode" style="display:inline-flex;align-items:center;gap:4px;background:#F1F5F9;color:#475569;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;">
+              <span v-if="ticket.passcode" style="display:inline-flex;align-items:center;gap:4px;background:#F4EFE8;color:#4A3D44;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;">
                 <Lock :size="10" /> {{ ticket.passcode }}
               </span>
-              <span v-if="ticket.condition" style="display:inline-flex;align-items:center;gap:4px;background:#F1F5F9;color:#475569;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;">
+              <span v-if="ticket.condition" style="display:inline-flex;align-items:center;gap:4px;background:#F4EFE8;color:#4A3D44;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;">
                 <AlertTriangle :size="10" /> {{ ticket.condition }}
               </span>
             </div>
@@ -161,26 +158,26 @@
           <!-- Per-Service Rows inside the Ticket Card -->
           <div v-if="!collapsedTickets.has(ticket.key)" style="display:flex;flex-direction:column;">
             <div v-for="(svc, sIdx) in ticket.services" :key="svc.id"
-              :style="`padding:11px 16px;${sIdx > 0 ? 'border-top:1px dashed #E2E8F0;' : ''}`">
+              :style="`padding:11px 16px;${sIdx > 0 ? 'border-top:1px dashed #E3DAD0;' : ''}`">
               <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:8px;">
                 <div style="flex:1;min-width:0;">
-                  <div v-if="ticket.hasMultipleDevices && svc._order?.device" style="font-size:10.5px;font-weight:700;color:#7C3AED;margin-bottom:2px;display:inline-flex;align-items:center;gap:4px;">
+                  <div v-if="ticket.hasMultipleDevices && svc._order?.device" style="font-size:10.5px;font-weight:700;color:#7A1E4E;margin-bottom:2px;display:inline-flex;align-items:center;gap:4px;">
                     <Smartphone :size="10" /> {{ svc._order.device }}
                   </div>
-                  <div style="font-size:14px;font-weight:800;color:#0F172A;">{{ svc.service_name }}</div>
-                  <div style="font-size:11.5px;color:#94A3B8;margin-top:1px;">{{ formatCost(svc.cost) }}</div>
+                  <div style="font-size:14px;font-weight:800;color:#1D1419;">{{ svc.service_name }}</div>
+                  <div style="font-size:11.5px;color:#766770;margin-top:1px;">{{ formatCost(svc.cost) }}</div>
                 </div>
                 <span :style="`font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;flex-shrink:0;${svcStatusStyle(svc.status)}`">{{ svc.status }}</span>
               </div>
 
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <button v-if="svc.status !== 'Completed'" @click="completeService(svc._order, svc)" :disabled="isServiceBusy(svc.id)"
-                  :style="`display:inline-flex;align-items:center;gap:4px;background:#0F172A;color:#fff;border:1px solid #0F172A;padding:5px 11px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;${isServiceBusy(svc.id) ? 'opacity:0.5;cursor:not-allowed;' : ''}`">
+                  :style="`display:inline-flex;align-items:center;gap:4px;background:#1D1419;color:#fff;border:1px solid #1D1419;padding:5px 11px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;${isServiceBusy(svc.id) ? 'opacity:0.5;cursor:not-allowed;' : ''}`">
                   <LoaderCircle v-if="isServiceBusy(svc.id)" :size="11" class="animate-spin" />
                   <CheckCircle v-else :size="11" /> {{ isServiceBusy(svc.id) ? 'Saving...' : 'Complete' }}
                 </button>
                 <button v-if="svc.status === 'Completed' && !svc.item_collected" @click="undoComplete(svc._order, svc)" :disabled="isServiceBusy(svc.id)"
-                  :style="`display:inline-flex;align-items:center;gap:4px;background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;${isServiceBusy(svc.id) ? 'opacity:0.5;cursor:not-allowed;' : ''}`">
+                  :style="`display:inline-flex;align-items:center;gap:4px;background:#F4EFE8;color:#4A3D44;border:1px solid #D2C5B8;padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;${isServiceBusy(svc.id) ? 'opacity:0.5;cursor:not-allowed;' : ''}`">
                   <LoaderCircle v-if="isServiceBusy(svc.id)" :size="11" class="animate-spin" />
                   <Undo2 v-else :size="11" /> {{ isServiceBusy(svc.id) ? 'Saving...' : 'Undo' }}
                 </button>
@@ -191,22 +188,22 @@
                 <button v-if="svc.status !== 'Completed'" @click="openNoPart(svc._order, svc)"
                   :disabled="Boolean(svc.has_pending_justification || svc.has_approved_justification || svc.parts_used?.length)"
                   :title="svc.parts_used?.length ? 'Parts already logged for this service' : (svc.has_approved_justification ? 'No-part justification approved' : (svc.has_pending_justification ? 'Justification pending approval' : 'Submit no-part justification'))"
-                  :style="`display:inline-flex;align-items:center;gap:4px;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700;transition:all 0.15s;` +
+                  :style="`display:inline-flex;align-items:center;gap:4px;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700;transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s 0.15s;` +
                     (svc.has_pending_justification || svc.has_approved_justification || svc.parts_used?.length
-                      ? 'background:#F1F5F9;color:#94A3B8;border:1px solid #E2E8F0;opacity:0.45;filter:grayscale(1);cursor:not-allowed;'
-                      : 'background:#F8FAFC;color:#475569;border:1px solid #E2E8F0;cursor:pointer;')">
+                      ? 'background:#F4EFE8;color:#766770;border:1px solid #E3DAD0;opacity:0.45;filter:grayscale(1);cursor:not-allowed;'
+                      : 'background:#FAF7F2;color:#4A3D44;border:1px solid #E3DAD0;cursor:pointer;')">
                   <Ban :size="11" /> No Part
                 </button>
                 <button v-if="svc.status !== 'Completed'" @click="openPartModal(svc._order, svc)"
-                  style="display:inline-flex;align-items:center;gap:4px;background:#F8FAFC;color:#475569;border:1px solid #E2E8F0;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;">
+                  style="display:inline-flex;align-items:center;gap:4px;background:#FAF7F2;color:#4A3D44;border:1px solid #E3DAD0;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;">
                   <Package :size="11" /> Select Part
                 </button>
                 <button v-if="svc.status !== 'Completed'" @click="openSpoilt(svc._order, svc)"
-                  style="display:inline-flex;align-items:center;gap:4px;background:#F8FAFC;color:#475569;border:1px solid #E2E8F0;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;">
+                  style="display:inline-flex;align-items:center;gap:4px;background:#FAF7F2;color:#4A3D44;border:1px solid #E3DAD0;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;">
                   <AlertTriangle :size="11" /> Spoilt
                 </button>
                 <button v-if="svc.parts_used?.length" @click="toggleParts(svc.id)"
-                  style="display:inline-flex;align-items:center;gap:4px;background:#F3F0FF;color:#6D28D9;border:1px solid #DDD6FE;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;">
+                  style="display:inline-flex;align-items:center;gap:4px;background:#F3F0FF;color:#63173F;border:1px solid #E5CAD8;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;">
                   <ChevronDown :size="11" :style="expandedParts.has(svc.id) ? 'transform:rotate(180deg);transition:.2s' : 'transition:.2s'" />
                   Parts ({{ svc.parts_used.length }})
                 </button>
@@ -245,18 +242,18 @@
 
               <!-- Collapsible Parts Used Section -->
               <div v-if="expandedParts.has(svc.id) && svc.parts_used?.length"
-                style="margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid #E2E8F0;">
+                style="margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid #E3DAD0;">
                 <div v-for="part in svc.parts_used" :key="part.id"
-                  :style="'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid #F1F5F9;' + partRowBg(part.part_type)">
+                  :style="'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid #F4EFE8;' + partRowBg(part.part_type)">
                   <div style="flex:1;min-width:0;">
                     <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap;">
                       <span :style="partTypeBadge(part.part_type)">{{ partTypeLabel(part.part_type) }}</span>
-                      <span style="font-size:12px;font-weight:700;color:#0F172A;">{{ part.part_name }}</span>
+                      <span style="font-size:12px;font-weight:700;color:#1D1419;">{{ part.part_name }}</span>
                     </div>
-                    <div style="font-size:10px;color:#64748B;">Qty: {{ part.qty }}{{ part.notes ? ' · ' + part.notes : '' }}</div>
+                    <div style="font-size:10px;color:#766770;">Qty: {{ part.qty }}{{ part.notes ? ' · ' + part.notes : '' }}</div>
                   </div>
                   <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                    <span style="font-size:10px;color:#94A3B8;">{{ formatTime(part.created_at) }}</span>
+                    <span style="font-size:10px;color:#766770;">{{ formatTime(part.created_at) }}</span>
                     <button v-if="part.part_type === 'normal'" @click="undoPart(part.id)"
                       style="display:inline-flex;align-items:center;gap:3px;background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer;">
                       <Undo2 :size="9" /> Undo
@@ -267,7 +264,7 @@
                       title="Undo both this spoilt part and its replacement from inventory">
                       <Undo2 :size="9" /> Undo Spoilt
                     </button>
-                    <span v-else-if="part.part_type === 'replacement'" style="font-size:10px;font-weight:600;color:#94A3B8;font-style:italic;">
+                    <span v-else-if="part.part_type === 'replacement'" style="font-size:10px;font-weight:600;color:#766770;font-style:italic;">
                       (Linked to spoilt)
                     </span>
                     <button v-else-if="!part.spoilt_status || part.spoilt_status === 'pending_review'" @click="undoPart(part.id)"
@@ -282,182 +279,263 @@
 
           <!-- Collapsed Summary Bar -->
           <div v-else @click="toggleTicketCollapse(ticket.key)"
-            style="padding:9px 16px;font-size:12px;color:#64748B;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+            style="padding:9px 16px;font-size:12px;color:#766770;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
             <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ticket.services.map(s => s.service_name).join(' · ') }}</span>
-            <span style="font-size:11px;font-weight:700;color:#7C3AED;flex-shrink:0;margin-left:8px;">Expand</span>
+            <span style="font-size:11px;font-weight:700;color:#7A1E4E;flex-shrink:0;margin-left:8px;">Expand</span>
           </div>
         </div>
       </TransitionGroup>
 
       <!-- Work Tab Pagination -->
       <div v-if="workTotalPages > 1"
-        style="margin-top:18px;display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 16px;flex-wrap:wrap;gap:10px;">
-        <span style="font-size:12px;color:#64748B;font-weight:600;">
+        style="margin-top:18px;display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #E3DAD0;border-radius:12px;padding:10px 16px;flex-wrap:wrap;gap:10px;">
+        <span style="font-size:12px;color:#766770;font-weight:600;">
           Showing {{ workStartIndex + 1 }}–{{ Math.min(workEndIndex, filteredWorkTickets.length) }} of {{ filteredWorkTickets.length }} tickets
         </span>
         <div style="display:flex;align-items:center;gap:6px;">
           <button @click="workPage = Math.max(1, workPage - 1)" :disabled="workPage <= 1"
-            :style="`padding:6px 12px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;${workPage <= 1 ? 'opacity:0.45;cursor:not-allowed;' : ''}`">
+            :style="`padding:6px 12px;border-radius:8px;border:1px solid #E3DAD0;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;${workPage <= 1 ? 'opacity:0.45;cursor:not-allowed;' : ''}`">
             Prev
           </button>
-          <span style="font-size:12px;font-weight:700;color:#0F172A;padding:0 8px;">Page {{ workPage }} / {{ workTotalPages }}</span>
+          <span style="font-size:12px;font-weight:700;color:#1D1419;padding:0 8px;">Page {{ workPage }} / {{ workTotalPages }}</span>
           <button @click="workPage = Math.min(workTotalPages, workPage + 1)" :disabled="workPage >= workTotalPages"
-            :style="`padding:6px 12px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;${workPage >= workTotalPages ? 'opacity:0.45;cursor:not-allowed;' : ''}`">
+            :style="`padding:6px 12px;border-radius:8px;border:1px solid #E3DAD0;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;${workPage >= workTotalPages ? 'opacity:0.45;cursor:not-allowed;' : ''}`">
             Next
           </button>
         </div>
       </div>
     </div>
 
-    <!-- ── History tab (full workbench view) ─────────────────────── -->
+    <!-- ── History tab (collapsible, neatly arranged ledger) ─────────────────────── -->
     <div v-else-if="activeTab === 'history'">
       <!-- Search & Controls Bar -->
-      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="background:#fff;border:1px solid #E3DAD0;border-radius:14px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div style="position:relative;flex:1;min-width:220px;">
-          <Search :size="14" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94A3B8;" />
+          <Search :size="14" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#766770;" aria-hidden="true" />
           <input v-model="historySearch" @input="historyPage = 1" placeholder="Search by ticket ID, customer name, phone, device or service..."
-            style="width:100%;box-sizing:border-box;padding:8px 12px 8px 32px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;background:#fff;" />
+            style="width:100%;box-sizing:border-box;padding:8px 12px 8px 32px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;background:#fff;color:#1D1419;" />
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:12px;font-weight:600;color:#64748B;">Per Page:</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button
+            v-if="paginatedHistoryTickets.length > 0"
+            type="button"
+            @click="toggleAllHistoryTickets"
+            style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #E3DAD0;border-radius:8px;font-size:12px;font-weight:600;color:#4A3D44;background:#FAF7F2;cursor:pointer;white-space:nowrap;transition:background-color 0.15s,border-color 0.15s;"
+          >
+            <ChevronDown :size="13" :style="allHistoryExpanded ? 'transform:rotate(0deg);transition:transform 0.18s' : 'transform:rotate(-90deg);transition:transform 0.18s'" aria-hidden="true" />
+            <span>{{ allHistoryExpanded ? 'Collapse all' : 'Expand all' }}</span>
+          </button>
+          <span style="font-size:12px;font-weight:600;color:#766770;">Per page</span>
           <select v-model.number="historyPerPage" @change="historyPage = 1"
-            style="padding:6px 10px;border:1px solid #E2E8F0;border-radius:8px;font-size:12px;font-weight:700;color:#334155;background:#fff;outline:none;cursor:pointer;">
+            style="padding:6px 10px;border:1px solid #E3DAD0;border-radius:8px;font-size:12px;font-weight:700;color:#1D1419;background:#fff;outline:none;cursor:pointer;">
             <option :value="12">12</option>
             <option :value="24">24</option>
             <option :value="48">48</option>
           </select>
-          <span style="font-size:12px;font-weight:700;color:#0F172A;background:#F1F5F9;padding:4px 10px;border-radius:99px;">
+          <span style="font-size:12px;font-weight:700;color:#1D1419;background:#F4EFE8;border:1px solid #E3DAD0;padding:5px 10px;border-radius:99px;font-variant-numeric:tabular-nums;">
             Total: {{ historyTotal }}
           </span>
         </div>
       </div>
 
-      <div v-if="historyLoading" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start;">
-        <div v-for="i in 3" :key="i" style="background:#fff;border-radius:16px;padding:20px;border:1px solid #E2E8F0;">
-          <div class="skeleton" style="height:14px;border-radius:6px;margin-bottom:10px;width:60%;"></div>
-          <div class="skeleton" style="height:10px;border-radius:6px;margin-bottom:8px;width:40%;"></div>
-          <div class="skeleton" style="height:40px;border-radius:10px;margin-top:16px;"></div>
+      <div v-if="historyLoading" style="background:#fff;border-radius:14px;border:1px solid #E3DAD0;overflow:hidden;">
+        <div v-for="i in 4" :key="i" :style="`padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;${i > 1 ? 'border-top:1px solid #E3DAD0;' : ''}`">
+          <div style="display:flex;align-items:center;gap:12px;flex:1;">
+            <div class="skeleton" style="height:22px;width:110px;border-radius:6px;"></div>
+            <div class="skeleton" style="height:14px;width:160px;border-radius:6px;"></div>
+            <div class="skeleton" style="height:22px;width:100px;border-radius:6px;"></div>
+          </div>
+          <div class="skeleton" style="height:20px;width:90px;border-radius:99px;"></div>
         </div>
       </div>
 
       <div v-else-if="paginatedHistoryTickets.length === 0"
-        style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;background:#fff;border-radius:16px;border:1px solid #E2E8F0;">
-        <CheckCircle :size="40" style="color:#CBD5E1;margin-bottom:12px;" />
-        <p style="color:#94A3B8;font-weight:600;font-size:14px;margin:0;">No completed tickets match your search</p>
+        style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;background:#fff;border-radius:14px;border:1px solid #E3DAD0;">
+        <CheckCircle :size="40" style="color:#D2C5B8;margin-bottom:12px;" aria-hidden="true" />
+        <p style="color:#766770;font-weight:600;font-size:14px;margin:0;">No completed tickets match your search</p>
       </div>
 
-      <TransitionGroup name="swipe" tag="div" v-else
-        style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start;">
-        <div v-for="ticket in paginatedHistoryTickets" :key="ticket.key"
-          style="background:#fff;border-radius:16px;border:1px solid #E2E8F0;box-shadow:0 1px 4px rgba(15,23,42,0.06);overflow:hidden;display:flex;flex-direction:column;">
-
-          <!-- Ticket Header (shown ONCE per ticket/device) -->
-          <div style="padding:12px 16px 10px;border-bottom:1px solid #F1F5F9;background:#FAFBFD;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <code style="font-size:11px;font-weight:700;background:#fff;border:1px solid #E2E8F0;color:#6366F1;padding:2px 7px;border-radius:6px;letter-spacing:0.04em;">{{ ticket.ticket_id }}</code>
-                <span style="font-size:10px;font-weight:800;background:#F0FDF4;color:#16A34A;padding:2px 8px;border-radius:99px;">
-                  {{ ticket.services.length }} completed
-                </span>
+      <div v-else style="background:#fff;border-radius:14px;border:1px solid #E3DAD0;box-shadow:0 1px 2px rgba(29,20,25,0.04);overflow:hidden;">
+        <div
+          v-for="(ticket, tIdx) in paginatedHistoryTickets"
+          :key="ticket.key"
+          :style="tIdx > 0 ? 'border-top:1px solid #E3DAD0;' : ''"
+        >
+          <!-- Always-visible compact summary row -->
+          <button
+            type="button"
+            @click="toggleHistoryTicket(ticket.key)"
+            :aria-expanded="expandedHistoryTickets.has(ticket.key)"
+            :style="`width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 18px;border:none;text-align:left;cursor:pointer;transition:background-color 0.15s;${expandedHistoryTickets.has(ticket.key) ? 'background:#FAF7F2;' : 'background:#fff;'}`"
+          >
+            <!-- Left: Chevron + Ticket ID + Customer + Device -->
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 300px;flex-wrap:wrap;">
+              <span
+                aria-hidden="true"
+                style="width:26px;height:26px;border-radius:7px;background:#F4EFE8;border:1px solid #E3DAD0;color:#4A3D44;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"
+              >
+                <ChevronDown
+                  :size="14"
+                  :style="expandedHistoryTickets.has(ticket.key) ? 'transform:rotate(0deg);transition:transform 0.18s;' : 'transform:rotate(-90deg);transition:transform 0.18s;'"
+                />
+              </span>
+              <code style="font-family:var(--font-mono);font-size:11.5px;font-weight:600;background:#F7EAF0;border:1px solid #E5CAD8;color:#7A1E4E;padding:2px 8px;border-radius:6px;flex-shrink:0;">
+                {{ ticket.ticket_id }}
+              </code>
+              <div style="min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:13.5px;font-weight:700;color:#1D1419;white-space:nowrap;">{{ ticket.customer_name }}</span>
+                <span v-if="ticket.customer_phone" style="font-size:11.5px;color:#766770;white-space:nowrap;font-variant-numeric:tabular-nums;">{{ ticket.customer_phone }}</span>
               </div>
-              <div style="flex-shrink:0;font-size:10px;color:#94A3B8;white-space:nowrap;">{{ timeAgo(ticket.updated_at) }}</div>
-            </div>
-            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
-              <div style="font-size:13px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ticket.customer_name }}</div>
-              <div v-if="ticket.customer_phone" style="font-size:11px;color:#64748B;white-space:nowrap;flex-shrink:0;">{{ ticket.customer_phone }}</div>
-            </div>
-            <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
-              <span style="display:inline-flex;align-items:center;gap:5px;background:#0F172A;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;">
-                <Smartphone :size="11" /> {{ ticket.hasMultipleDevices ? `${ticket.deviceList.length} Devices` : (ticket.device || 'Unknown device') }}
-              </span>
-              <span v-if="ticket.color" style="display:inline-flex;align-items:center;gap:4px;background:#F1F5F9;color:#475569;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;">
-                <Palette :size="10" /> {{ ticket.color }}
-              </span>
-              <span v-if="ticket.passcode" style="display:inline-flex;align-items:center;gap:4px;background:#F1F5F9;color:#475569;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;">
-                <Lock :size="10" /> {{ ticket.passcode }}
-              </span>
-              <span v-if="ticket.condition" style="display:inline-flex;align-items:center;gap:4px;background:#F1F5F9;color:#475569;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;">
-                <AlertTriangle :size="10" /> {{ ticket.condition }}
+              <span style="display:inline-flex;align-items:center;gap:5px;background:#1D1419;color:#FAF7F2;font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;flex-shrink:0;">
+                <Smartphone :size="11" aria-hidden="true" />
+                {{ ticket.hasMultipleDevices ? `${ticket.deviceList.length} Devices` : (ticket.device || 'Unknown device') }}
               </span>
             </div>
-          </div>
 
-          <!-- Completed Service Rows inside Ticket Card -->
-          <div style="display:flex;flex-direction:column;">
-            <div v-for="(svc, sIdx) in ticket.services" :key="svc.id"
-              :style="`padding:11px 16px;${sIdx > 0 ? 'border-top:1px dashed #E2E8F0;' : ''}`">
-              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:8px;">
-                <div style="flex:1;min-width:0;">
-                  <div v-if="ticket.hasMultipleDevices && svc._order?.device" style="font-size:10.5px;font-weight:700;color:#7C3AED;margin-bottom:2px;display:inline-flex;align-items:center;gap:4px;">
-                    <Smartphone :size="10" /> {{ svc._order.device }}
-                  </div>
-                  <div style="font-size:14px;font-weight:800;color:#0F172A;">{{ svc.service_name }}</div>
-                  <div style="font-size:11.5px;color:#94A3B8;margin-top:1px;">{{ formatCost(svc.cost) }}</div>
-                </div>
-                <span :style="`font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;flex-shrink:0;${svcStatusStyle(svc.status)}`">{{ svc.status }}</span>
-              </div>
+            <!-- Middle: Brief service summary when collapsed -->
+            <div
+              v-if="!expandedHistoryTickets.has(ticket.key)"
+              style="flex:1 1 180px;min-width:0;font-size:12.5px;color:#766770;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+            >
+              {{ ticket.services.map(s => s.service_name).join(', ') }}
+            </div>
 
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-                <button v-if="svc.status === 'Completed' && !svc.item_collected" @click="undoComplete(svc._order, svc)" :disabled="isServiceBusy(svc.id)"
-                  :style="`display:inline-flex;align-items:center;gap:4px;background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;${isServiceBusy(svc.id) ? 'opacity:0.5;cursor:not-allowed;' : ''}`">
-                  <LoaderCircle v-if="isServiceBusy(svc.id)" :size="11" class="animate-spin" />
-                  <Undo2 v-else :size="11" /> {{ isServiceBusy(svc.id) ? 'Saving...' : 'Undo' }}
-                </button>
-                <span v-if="svc.status === 'Completed' && svc.item_collected"
-                  style="display:inline-flex;align-items:center;gap:4px;background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;">
-                  <CheckCircle :size="11" /> Collected
-                </span>
-                <button v-if="svc.parts_used?.length" @click="toggleParts(svc.id)"
-                  style="display:inline-flex;align-items:center;gap:5px;background:#F3F0FF;color:#6D28D9;border:1px solid #DDD6FE;padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;">
-                  <Package :size="12" style="color:#7C3AED" />
-                  <span>{{ svc.parts_used.length }} Part{{ svc.parts_used.length !== 1 ? 's' : '' }}</span>
-                  <ChevronDown :size="11" :style="expandedParts.has(svc.id) ? 'transform:rotate(180deg);transition:.2s' : 'transition:.2s'" />
-                </button>
-              </div>
+            <!-- Right: Count + Total + Time -->
+            <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;margin-left:auto;">
+              <span style="font-size:11px;font-weight:700;background:#EBF7F0;color:#1D6F42;border:1px solid #C3E6D1;padding:3px 9px;border-radius:99px;white-space:nowrap;font-variant-numeric:tabular-nums;">
+                {{ ticket.services.length }} completed
+              </span>
+              <span style="font-size:13px;font-weight:700;color:#1D1419;font-variant-numeric:tabular-nums;min-width:74px;text-align:right;">
+                {{ formatCost(ticketTotalCost(ticket)) }}
+              </span>
+              <span style="font-size:11.5px;color:#766770;white-space:nowrap;min-width:68px;text-align:right;">
+                {{ timeAgo(ticket.updated_at) }}
+              </span>
+            </div>
+          </button>
 
-              <!-- Collapsible Parts Used / Justification Section for History -->
-              <div v-if="expandedParts.has(svc.id) && svc.parts_used?.length"
-                style="margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid #E2E8F0;background:#fff;">
-                <div v-for="part in svc.parts_used" :key="part.id"
-                  :style="'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid #F1F5F9;' + partRowBg(part.part_type)">
-                  <div style="flex:1;min-width:0;">
-                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap;">
-                      <span :style="partTypeBadge(part.part_type)">{{ partTypeLabel(part.part_type) }}</span>
-                      <span style="font-size:12px;font-weight:700;color:#0F172A;">{{ part.part_name }}</span>
-                      <span v-if="part.model" style="font-size:10px;color:#64748B;background:#F1F5F9;padding:1px 5px;border-radius:4px">{{ part.model }}</span>
+          <!-- Collapsible Details Panel -->
+          <div
+            v-if="expandedHistoryTickets.has(ticket.key)"
+            style="background:#FAF7F2;border-top:1px solid #E3DAD0;padding:12px 18px 16px;"
+          >
+            <!-- Device metadata chips -->
+            <div
+              v-if="ticket.color || ticket.passcode || ticket.condition"
+              style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;"
+            >
+              <span v-if="ticket.color" style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #E3DAD0;color:#4A3D44;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;">
+                <Palette :size="10" aria-hidden="true" /> {{ ticket.color }}
+              </span>
+              <span v-if="ticket.passcode" style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #E3DAD0;color:#4A3D44;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;">
+                <Lock :size="10" aria-hidden="true" /> {{ ticket.passcode }}
+              </span>
+              <span v-if="ticket.condition" style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #E3DAD0;color:#4A3D44;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;">
+                <AlertTriangle :size="10" aria-hidden="true" /> {{ ticket.condition }}
+              </span>
+            </div>
+
+            <!-- Completed Service Rows inside Ticket -->
+            <div style="background:#fff;border:1px solid #E3DAD0;border-radius:10px;overflow:hidden;">
+              <div
+                v-for="(svc, sIdx) in ticket.services"
+                :key="svc.id"
+                :style="`padding:12px 16px;${sIdx > 0 ? 'border-top:1px solid #E3DAD0;' : ''}`"
+              >
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:180px;">
+                    <div v-if="ticket.hasMultipleDevices && svc._order?.device" style="font-size:11px;font-weight:700;color:#7A1E4E;margin-bottom:2px;display:inline-flex;align-items:center;gap:4px;">
+                      <Smartphone :size="10" aria-hidden="true" /> {{ svc._order.device }}
                     </div>
-                    <div style="font-size:10px;color:#64748B;">Qty: {{ part.qty }}{{ part.notes ? ' · ' + part.notes : '' }}</div>
+                    <div style="font-size:14px;font-weight:700;color:#1D1419;">{{ svc.service_name }}</div>
+                    <div style="font-size:12px;color:#766770;margin-top:2px;font-variant-numeric:tabular-nums;">{{ formatCost(svc.cost) }}</div>
                   </div>
-                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                    <span style="font-size:10px;color:#94A3B8;">{{ formatTime(part.created_at) }}</span>
+                  <span :style="`font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;flex-shrink:0;${svcStatusStyle(svc.status)}`">
+                    {{ svc.status }}
+                  </span>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button
+                    v-if="svc.status === 'Completed' && !svc.item_collected"
+                    type="button"
+                    @click="undoComplete(svc._order, svc)"
+                    :disabled="isServiceBusy(svc.id)"
+                    :style="`display:inline-flex;align-items:center;gap:4px;background:#F4EFE8;color:#4A3D44;border:1px solid #D2C5B8;padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;${isServiceBusy(svc.id) ? 'opacity:0.5;cursor:not-allowed;' : ''}`"
+                  >
+                    <LoaderCircle v-if="isServiceBusy(svc.id)" :size="11" class="animate-spin" aria-hidden="true" />
+                    <Undo2 v-else :size="11" aria-hidden="true" /> {{ isServiceBusy(svc.id) ? 'Saving...' : 'Undo' }}
+                  </button>
+                  <span
+                    v-if="svc.status === 'Completed' && svc.item_collected"
+                    style="display:inline-flex;align-items:center;gap:4px;background:#EBF7F0;color:#1D6F42;border:1px solid #C3E6D1;padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:700;"
+                  >
+                    <CheckCircle :size="11" aria-hidden="true" /> Collected
+                  </span>
+                  <button
+                    v-if="svc.parts_used?.length"
+                    type="button"
+                    @click="toggleParts(svc.id)"
+                    style="display:inline-flex;align-items:center;gap:5px;background:#F7EAF0;color:#7A1E4E;border:1px solid #E5CAD8;padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;"
+                  >
+                    <Package :size="12" style="color:#7A1E4E" aria-hidden="true" />
+                    <span>{{ svc.parts_used.length }} Part{{ svc.parts_used.length !== 1 ? 's' : '' }}</span>
+                    <ChevronDown :size="11" :style="expandedParts.has(svc.id) ? 'transform:rotate(180deg);transition:transform 0.18s' : 'transition:transform 0.18s'" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <!-- Collapsible Parts Used / Justification Section for History -->
+                <div
+                  v-if="expandedParts.has(svc.id) && svc.parts_used?.length"
+                  style="margin-top:10px;border-radius:10px;overflow:hidden;border:1px solid #E3DAD0;background:#fff;"
+                >
+                  <div
+                    v-for="part in svc.parts_used"
+                    :key="part.id"
+                    :style="'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid #F4EFE8;' + partRowBg(part.part_type)"
+                  >
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap;">
+                        <span :style="partTypeBadge(part.part_type)">{{ partTypeLabel(part.part_type) }}</span>
+                        <span style="font-size:12px;font-weight:700;color:#1D1419;">{{ part.part_name }}</span>
+                        <span v-if="part.model" style="font-size:10.5px;color:#766770;background:#F4EFE8;padding:1px 5px;border-radius:4px">{{ part.model }}</span>
+                      </div>
+                      <div style="font-size:11px;color:#766770;">Qty: {{ part.qty }}{{ part.notes ? ', ' + part.notes : '' }}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                      <span style="font-size:11px;color:#766770;">{{ formatTime(part.created_at) }}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div v-else-if="svc.has_approved_justification" style="margin-top:8px;padding:7px 10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;font-size:11px;font-weight:700;color:#16A34A;display:flex;align-items:center;gap:6px">
-                <Ban :size="12" /> No Part Required (Approved)
+                <div
+                  v-else-if="svc.has_approved_justification"
+                  style="margin-top:8px;padding:7px 10px;background:#EBF7F0;border:1px solid #C3E6D1;border-radius:8px;font-size:11.5px;font-weight:700;color:#1D6F42;display:flex;align-items:center;gap:6px"
+                >
+                  <Ban :size="12" aria-hidden="true" /> No Part Required (Approved)
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </TransitionGroup>
+      </div>
 
       <!-- Pagination Footer -->
       <div v-if="historyTotalPages > 1"
-        style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:12px 20px;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <div style="font-size:12px;font-weight:600;color:#64748B;">
+        style="background:#fff;border:1px solid #E3DAD0;border-radius:14px;padding:12px 20px;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="font-size:12px;font-weight:600;color:#766770;font-variant-numeric:tabular-nums;">
           Showing {{ historyTotal === 0 ? 0 : historyStartIndex + 1 }}–{{ Math.min(historyEndIndex, historyTotal) }} of {{ historyTotal }} items
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button @click="historyPage--" :disabled="historyPage <= 1"
-            style="padding:6px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:700;background:#fff;cursor:pointer;color:#334155;"
+          <button type="button" @click="historyPage--" :disabled="historyPage <= 1"
+            style="padding:6px 14px;border:1px solid #D2C5B8;border-radius:8px;font-size:12px;font-weight:700;background:#fff;cursor:pointer;color:#1D1419;"
             class="disabled:opacity-40">
             Previous
           </button>
-          <span style="font-size:12px;font-weight:700;color:#0F172A;">
+          <span style="font-size:12px;font-weight:700;color:#1D1419;font-variant-numeric:tabular-nums;">
             Page {{ historyPage }} of {{ historyTotalPages }}
           </span>
-          <button @click="historyPage++" :disabled="historyPage >= historyTotalPages"
-            style="padding:6px 14px;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:700;background:#fff;cursor:pointer;color:#334155;"
+          <button type="button" @click="historyPage++" :disabled="historyPage >= historyTotalPages"
+            style="padding:6px 14px;border:1px solid #D2C5B8;border-radius:8px;font-size:12px;font-weight:700;background:#fff;cursor:pointer;color:#1D1419;"
             class="disabled:opacity-40">
             Next
           </button>
@@ -466,11 +544,11 @@
     </div>
 
     <!-- ── Factory Defects tab ───────────────────────────────────────── -->
-    <div v-else-if="activeTab === 'defects'" style="background:#fff;border-radius:16px;border:1px solid #E2E8F0;box-shadow:0 1px 4px rgba(15,23,42,0.06);overflow:hidden;">
-      <div style="padding:16px 20px;border-bottom:1px solid #F1F5F9;background:#F8FAFC;display:flex;align-items:center;justify-content:space-between;">
+    <div v-else-if="activeTab === 'defects'" style="background:#fff;border-radius:16px;border:1px solid #E3DAD0;box-shadow:0 1px 4px rgba(15,23,42,0.06);overflow:hidden;">
+      <div style="padding:16px 20px;border-bottom:1px solid #F4EFE8;background:#FAF7F2;display:flex;align-items:center;justify-content:space-between;">
         <div>
-          <h3 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">My Factory Defects</h3>
-          <p style="margin:2px 0 0;font-size:12px;color:#64748B;">Pending defective parts you reported. Undo if a mistake was made.</p>
+          <h3 style="margin:0;font-size:15px;font-weight:800;color:#1D1419;">My Factory Defects</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:#766770;">Pending defective parts you reported. Undo if a mistake was made.</p>
         </div>
       </div>
       
@@ -481,36 +559,36 @@
           <div class="skeleton" style="height:40px;border-radius:8px;width:100px;"></div>
         </div>
       </div>
-      <div v-else-if="factoryDefects.length === 0" style="padding:40px;text-align:center;color:#94A3B8;font-size:13px;font-weight:600;">
+      <div v-else-if="factoryDefects.length === 0" style="padding:40px;text-align:center;color:#766770;font-size:13px;font-weight:600;">
         You have no pending factory defects.
       </div>
       <div v-else style="overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;min-width:600px">
           <thead>
-            <tr style="background:#F8FAFC;border-bottom:1px solid #E2E8F0">
-              <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em">Part Details</th>
-              <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em">Qty Reported</th>
-              <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em">Notes</th>
-              <th style="padding:12px 20px;text-align:right;font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em">Action</th>
+            <tr style="background:#FAF7F2;border-bottom:1px solid #E3DAD0">
+              <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:#766770;text-transform:uppercase;letter-spacing:0.06em">Part Details</th>
+              <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:#766770;text-transform:uppercase;letter-spacing:0.06em">Qty Reported</th>
+              <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:#766770;text-transform:uppercase;letter-spacing:0.06em">Notes</th>
+              <th style="padding:12px 20px;text-align:right;font-size:11px;font-weight:700;color:#766770;text-transform:uppercase;letter-spacing:0.06em">Action</th>
             </tr>
           </thead>
           <TransitionGroup name="list" tag="tbody">
-            <tr v-for="defect in factoryDefects" :key="defect.id" style="border-bottom:1px solid #F1F5F9;transition:background 0.15s">
+            <tr v-for="defect in factoryDefects" :key="defect.id" style="border-bottom:1px solid #F4EFE8;transition:background 0.15s">
               <td style="padding:16px 20px">
-                <div style="font-size:13px;font-weight:700;color:#0F172A">{{ defect.spoilt_inventory?.name || 'Unknown Part' }}</div>
-                <div style="font-size:11px;color:#64748B;margin-top:2px">{{ defect.spoilt_inventory?.model || '' }} · {{ defect.spoilt_inventory?.category || '' }}</div>
+                <div style="font-size:13px;font-weight:700;color:#1D1419">{{ defect.spoilt_inventory?.name || 'Unknown Part' }}</div>
+                <div style="font-size:11px;color:#766770;margin-top:2px">{{ defect.spoilt_inventory?.model || '' }} · {{ defect.spoilt_inventory?.category || '' }}</div>
               </td>
               <td style="padding:16px 20px">
                 <span style="background:#FEF2F2;color:#DC2626;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:6px">
                   <AlertTriangle :size="12" /> {{ defect.quantity }}
                 </span>
               </td>
-              <td style="padding:16px 20px;font-size:12px;color:#475569;">
+              <td style="padding:16px 20px;font-size:12px;color:#4A3D44;">
                 {{ defect.notes || '-' }}
               </td>
               <td style="padding:16px 20px;text-align:right">
                 <button v-if="defect.status === 'pending_review'" @click="undoFactoryDefect(defect.id)"
-                  style="background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;padding:7px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px">
+                  style="background:#F4EFE8;color:#4A3D44;border:1px solid #D2C5B8;padding:7px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px">
                   <Undo2 :size="12" /> Undo
                 </button>
                 <span v-else style="font-size:11px;font-weight:700;color:#16A34A;background:#F0FDF4;padding:4px 10px;border-radius:20px;">
@@ -531,34 +609,39 @@
       <div style="background:#fff;border-radius:20px;width:100%;max-width:480px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(15,23,42,0.3);">
 
         <!-- Modal header -->
-        <div style="padding:20px 20px 14px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <div style="padding:20px 20px 14px;border-bottom:1px solid #F4EFE8;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
           <div>
-            <div style="font-size:15px;font-weight:800;color:#0F172A;">Log Part Used</div>
-            <div style="font-size:12px;color:#64748B;margin-top:2px;">{{ partModal.svc?.service_name }}</div>
+            <div style="font-size:15px;font-weight:800;color:#1D1419;">Log Part Used</div>
+            <div style="font-size:12px;color:#766770;margin-top:2px;">{{ partModal.svc?.service_name }}</div>
           </div>
-          <button @click="closePartModal" style="background:#F1F5F9;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
-            <X :size="14" style="color:#64748B;" />
+          <button @click="closePartModal" style="background:#F4EFE8;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <X :size="14" style="color:#766770;" />
           </button>
         </div>
 
         <!-- Search + category filter -->
-        <div style="padding:12px 16px;border-bottom:1px solid #F1F5F9;display:flex;gap:8px;flex-shrink:0;">
-          <div style="flex:1;position:relative;">
-            <Search :size="13" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94A3B8;" />
+        <div style="padding:12px 16px;border-bottom:1px solid #F4EFE8;display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+          <div style="flex:1;min-width:160px;position:relative;">
+            <Search :size="13" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#766770;" />
             <input v-model="partSearch" placeholder="Search parts..."
-              style="width:100%;box-sizing:border-box;padding:8px 10px 8px 30px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;" />
+              style="width:100%;box-sizing:border-box;padding:8px 10px 8px 30px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;" />
           </div>
-          <select v-model="partCategory"
-            style="padding:8px 10px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;color:#475569;background:#fff;outline:none;">
+          <select v-model="partCategory" @change="partSubcategory = ''"
+            style="padding:8px 10px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;color:#4A3D44;background:#fff;outline:none;">
             <option value="">All</option>
             <option v-for="cat in inventoryCategories" :key="cat" :value="cat">{{ cat }}</option>
+          </select>
+          <select v-if="partCategory && partSubcategories.length > 0" v-model="partSubcategory"
+            style="padding:8px 10px;border:1px solid #E5CAD8;border-radius:10px;font-size:13px;color:#7A1E4E;background:#FAF7F2;outline:none;">
+            <option value="">All Subcategories</option>
+            <option v-for="sub in partSubcategories" :key="sub" :value="sub">{{ sub }}</option>
           </select>
         </div>
 
         <!-- Inventory multi-select list -->
         <div style="flex:1;overflow-y:auto;padding:10px 16px;">
           <div v-if="invLoading" style="padding:10px;">
-            <div v-for="i in 3" :key="i" style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:4px;border-radius:10px;border:1px solid #E2E8F0;background:#F8FAFC;">
+            <div v-for="i in 3" :key="i" style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:4px;border-radius:10px;border:1px solid #E3DAD0;background:#FAF7F2;">
               <div class="skeleton" style="width:18px;height:18px;border-radius:5px;"></div>
               <div style="flex:1;">
                 <div class="skeleton" style="height:12px;width:60%;margin-bottom:6px;border-radius:4px;"></div>
@@ -567,31 +650,31 @@
               <div class="skeleton" style="width:50px;height:12px;border-radius:4px;"></div>
             </div>
           </div>
-          <div v-else-if="filteredInventory.length === 0" style="text-align:center;padding:30px;color:#94A3B8;font-size:13px;">No parts found</div>
+          <div v-else-if="filteredInventory.length === 0" style="text-align:center;padding:30px;color:#766770;font-size:13px;">No parts found</div>
           <div v-for="item in filteredInventory" :key="item.id"
             @click="togglePartSelection(item)"
-            :style="`display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:4px;transition:all .1s;${isPartSelected(item.id) ? 'background:#F3F0FF;border:1px solid #7C3AED;' : 'background:#F8FAFC;border:1px solid transparent;'}`">
-            <div :style="`width:18px;height:18px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;${isPartSelected(item.id) ? 'background:#7C3AED;border:2px solid #7C3AED;' : 'border:2px solid #CBD5E1;background:#fff;'}`">
+            :style="`display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:4px;transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s .1s;${isPartSelected(item.id) ? 'background:#F3F0FF;border:1px solid #7A1E4E;' : 'background:#FAF7F2;border:1px solid transparent;'}`">
+            <div :style="`width:18px;height:18px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;${isPartSelected(item.id) ? 'background:#7A1E4E;border:2px solid #7A1E4E;' : 'border:2px solid #D2C5B8;background:#fff;'}`">
               <CheckCircle v-if="isPartSelected(item.id)" :size="12" style="color:#fff;" />
             </div>
             <div style="flex:1;min-width:0;">
-              <div style="font-size:13px;font-weight:700;color:#0F172A;">{{ item.name }}</div>
-              <div style="font-size:11px;color:#64748B;">{{ item.model || '' }} · {{ item.category }}</div>
+              <div style="font-size:13px;font-weight:700;color:#1D1419;">{{ item.name }}</div>
+              <div style="font-size:11px;color:#766770;">{{ item.model || '' }} · {{ item.category }}{{ item.subcategory ? ' › ' + item.subcategory : '' }}</div>
             </div>
             <div style="text-align:right;flex-shrink:0;">
-              <div style="font-size:12px;font-weight:700;color:#7C3AED;">{{ item.quantity }} in stock</div>
+              <div style="font-size:12px;font-weight:700;color:#7A1E4E;">{{ item.quantity }} in stock</div>
             </div>
           </div>
         </div>
 
         <!-- Selected parts cart -->
-        <div v-if="selectedParts.length" style="padding:10px 16px;border-top:1px solid #F1F5F9;background:#FAFAFF;max-height:200px;overflow-y:auto;flex-shrink:0;">
-          <div style="font-size:11px;font-weight:700;color:#7C3AED;margin-bottom:8px;">Selected ({{ selectedParts.length }})</div>
+        <div v-if="selectedParts.length" style="padding:10px 16px;border-top:1px solid #F4EFE8;background:#FAFAFF;max-height:200px;overflow-y:auto;flex-shrink:0;">
+          <div style="font-size:11px;font-weight:700;color:#7A1E4E;margin-bottom:8px;">Selected ({{ selectedParts.length }})</div>
           <div v-for="sel in selectedParts" :key="sel.inventory_id"
             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-            <div style="flex:1;font-size:12px;font-weight:600;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ sel.part_name }}</div>
+            <div style="flex:1;font-size:12px;font-weight:600;color:#1D1419;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ sel.part_name }}</div>
             <input v-model.number="sel.qty" type="number" min="1"
-              style="width:52px;padding:4px 6px;border:1px solid #DDD6FE;border-radius:7px;font-size:12px;font-weight:700;color:#7C3AED;text-align:center;outline:none;" />
+              style="width:52px;padding:4px 6px;border:1px solid #E5CAD8;border-radius:7px;font-size:12px;font-weight:700;color:#7A1E4E;text-align:center;outline:none;" />
             <button @click.stop="removePartSelection(sel.inventory_id)"
               style="background:#FEF2F2;border:none;color:#DC2626;border-radius:6px;width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
               <X :size="11" />
@@ -600,13 +683,13 @@
         </div>
 
         <!-- Error + submit -->
-        <div style="padding:12px 16px;border-top:1px solid #F1F5F9;display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
+        <div style="padding:12px 16px;border-top:1px solid #F4EFE8;display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
           <div v-if="partError" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:8px 12px;font-size:12px;color:#DC2626;font-weight:600;">
             {{ partError }}
           </div>
           <button @click="submitParts"
             :disabled="!selectedParts.length || partSaving"
-            :style="`background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;border:none;padding:11px;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s;${(!selectedParts.length || partSaving) ? 'opacity:0.5;cursor:not-allowed;' : ''}`">
+            :style="`background:linear-gradient(135deg,#7A1E4E,#63173F);color:#fff;border:none;padding:11px;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s;${(!selectedParts.length || partSaving) ? 'opacity:0.5;cursor:not-allowed;' : ''}`">
             {{ partSaving ? 'Logging parts...' : `Log ${selectedParts.length || ''} Part${selectedParts.length !== 1 ? 's' : ''}` }}
           </button>
         </div>
@@ -618,13 +701,13 @@
       style="position:fixed;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;"
       @click.self="closeNoPart">
       <div style="background:#fff;border-radius:20px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(15,23,42,0.3);">
-        <div style="padding:20px 20px 14px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;">
+        <div style="padding:20px 20px 14px;border-bottom:1px solid #F4EFE8;display:flex;align-items:center;justify-content:space-between;">
           <div>
-            <div style="font-size:15px;font-weight:800;color:#0F172A;">No Part Justification</div>
-            <div style="font-size:12px;color:#64748B;margin-top:2px;">{{ noPartModal.svc?.service_name }}</div>
+            <div style="font-size:15px;font-weight:800;color:#1D1419;">No Part Justification</div>
+            <div style="font-size:12px;color:#766770;margin-top:2px;">{{ noPartModal.svc?.service_name }}</div>
           </div>
-          <button @click="closeNoPart" style="background:#F1F5F9;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
-            <X :size="14" style="color:#64748B;" />
+          <button @click="closeNoPart" style="background:#F4EFE8;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <X :size="14" style="color:#766770;" />
           </button>
         </div>
         <div style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;">
@@ -632,9 +715,9 @@
             Explain why no physical part is needed for this service. An admin will review and approve your reason.
           </div>
           <div>
-            <label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:6px;">Reason</label>
+            <label style="font-size:11px;font-weight:700;color:#766770;display:block;margin-bottom:6px;">Reason</label>
             <textarea v-model="noPartForm.reason" rows="3" placeholder="e.g. Software issue only, no hardware part required..."
-              style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;resize:vertical;font-family:inherit;"></textarea>
+              style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;resize:vertical;font-family:inherit;"></textarea>
           </div>
           <div v-if="noPartError" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:8px 12px;font-size:12px;color:#DC2626;font-weight:600;">{{ noPartError }}</div>
           <button @click="submitNoPart"
@@ -653,13 +736,13 @@
       <div style="background:#fff;border-radius:20px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(15,23,42,0.3);">
 
         <!-- Header -->
-        <div style="padding:18px 20px 14px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;border-radius:20px 20px 0 0;z-index:1;">
+        <div style="padding:18px 20px 14px;border-bottom:1px solid #F4EFE8;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;border-radius:20px 20px 0 0;z-index:1;">
           <div>
-            <div style="font-size:15px;font-weight:800;color:#0F172A;">Report Spoilt Part</div>
-            <div style="font-size:12px;color:#64748B;margin-top:2px;">{{ spoiltModal.svc?.service_name }}</div>
+            <div style="font-size:15px;font-weight:800;color:#1D1419;">Report Spoilt Part</div>
+            <div style="font-size:12px;color:#766770;margin-top:2px;">{{ spoiltModal.svc?.service_name }}</div>
           </div>
-          <button @click="closeSpoilt" style="background:#F1F5F9;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
-            <X :size="14" style="color:#64748B;" />
+          <button @click="closeSpoilt" style="background:#F4EFE8;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <X :size="14" style="color:#766770;" />
           </button>
         </div>
 
@@ -667,11 +750,11 @@
 
           <!-- Part type -->
           <div>
-            <label style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:8px;">Whose part was it?</label>
+            <label style="font-size:11px;font-weight:700;color:#766770;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:8px;">Whose part was it?</label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <button v-for="opt in spoiltTypeOpts" :key="opt.value" @click="spoiltForm.type = opt.value"
                 :style="`border-radius:9px;padding:10px 6px;font-size:11px;font-weight:700;cursor:pointer;border:2px solid;text-align:center;transition:.15s;` +
-                  (spoiltForm.type === opt.value ? opt.activeStyle : 'background:#F8FAFC;border-color:#E2E8F0;color:#64748B;')">
+                  (spoiltForm.type === opt.value ? opt.activeStyle : 'background:#FAF7F2;border-color:#E3DAD0;color:#766770;')">
                 {{ opt.label }}
               </button>
             </div>
@@ -679,26 +762,26 @@
 
           <!-- Shop part: multi-select from inventory (same style as Select Part) -->
           <div v-if="spoiltForm.type === 'shop_part'">
-            <label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:6px;">
-              Which stock item(s) were spoilt? <span style="font-weight:500;color:#94A3B8;">(select one or more)</span>
+            <label style="font-size:11px;font-weight:700;color:#766770;display:block;margin-bottom:6px;">
+              Which stock item(s) were spoilt? <span style="font-weight:500;color:#766770;">(select one or more)</span>
             </label>
             <!-- Search + category -->
             <div style="display:flex;gap:8px;margin-bottom:8px;">
               <div style="flex:1;position:relative;">
-                <Search :size="13" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94A3B8;" />
+                <Search :size="13" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#766770;" />
                 <input v-model="spoiltInvSearch" placeholder="Search parts..."
-                  style="width:100%;box-sizing:border-box;padding:8px 10px 8px 30px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;" />
+                  style="width:100%;box-sizing:border-box;padding:8px 10px 8px 30px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;" />
               </div>
               <select v-model="spoiltInvCategory"
-                style="padding:8px 10px;border:1px solid #E2E8F0;border-radius:10px;font-size:12px;color:#475569;background:#fff;outline:none;">
+                style="padding:8px 10px;border:1px solid #E3DAD0;border-radius:10px;font-size:12px;color:#4A3D44;background:#fff;outline:none;">
                 <option value="">All</option>
                 <option v-for="cat in inventoryCategories" :key="cat" :value="cat">{{ cat }}</option>
               </select>
             </div>
             <!-- List -->
-            <div style="border:1px solid #E2E8F0;border-radius:10px;max-height:190px;overflow-y:auto;">
+            <div style="border:1px solid #E3DAD0;border-radius:10px;max-height:190px;overflow-y:auto;">
               <div v-if="invLoading" style="padding:10px;">
-                <div v-for="i in 3" :key="i" style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:4px;border-radius:8px;background:#F8FAFC;">
+                <div v-for="i in 3" :key="i" style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:4px;border-radius:8px;background:#FAF7F2;">
                   <div class="skeleton" style="width:18px;height:18px;border-radius:5px;"></div>
                   <div style="flex:1;">
                     <div class="skeleton" style="height:12px;width:60%;margin-bottom:6px;border-radius:4px;"></div>
@@ -706,15 +789,15 @@
                   </div>
                 </div>
               </div>
-              <div v-else-if="filteredSpoiltInv.length === 0" style="padding:20px;text-align:center;font-size:12px;color:#94A3B8;">No parts found</div>
+              <div v-else-if="filteredSpoiltInv.length === 0" style="padding:20px;text-align:center;font-size:12px;color:#766770;">No parts found</div>
               <div v-for="item in filteredSpoiltInv" :key="item.id" @click="toggleSpoiltItem(item)"
-                :style="'cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px;margin:4px;border-radius:8px;transition:all .1s;' + (spoiltItemSelected(item.id) ? 'background:#FFF7ED;border:1px solid #F97316;' : 'background:#F8FAFC;border:1px solid transparent;')">
-                <div :style="'width:18px;height:18px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;' + (spoiltItemSelected(item.id) ? 'background:#D97706;border:2px solid #D97706;' : 'border:2px solid #CBD5E1;background:#fff;')">
+                :style="'cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px;margin:4px;border-radius:8px;transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s .1s;' + (spoiltItemSelected(item.id) ? 'background:#FFF7ED;border:1px solid #F97316;' : 'background:#FAF7F2;border:1px solid transparent;')">
+                <div :style="'width:18px;height:18px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;' + (spoiltItemSelected(item.id) ? 'background:#D97706;border:2px solid #D97706;' : 'border:2px solid #D2C5B8;background:#fff;')">
                   <CheckCircle v-if="spoiltItemSelected(item.id)" :size="12" style="color:#fff;" />
                 </div>
                 <div style="flex:1;min-width:0;">
-                  <div style="font-size:13px;font-weight:700;color:#0F172A;">{{ item.name }}</div>
-                  <div style="font-size:11px;color:#64748B;">{{ item.model || '' }}{{ item.category ? ' · ' + item.category : '' }}</div>
+                  <div style="font-size:13px;font-weight:700;color:#1D1419;">{{ item.name }}</div>
+                  <div style="font-size:11px;color:#766770;">{{ item.model || '' }}{{ item.category ? ' · ' + item.category : '' }}</div>
                 </div>
                 <div style="text-align:right;flex-shrink:0;">
                   <div style="font-size:12px;font-weight:700;color:#D97706;">{{ item.quantity }} in stock</div>
@@ -726,7 +809,7 @@
               <div style="font-size:11px;font-weight:700;color:#D97706;margin-bottom:8px;">Selected spoilt ({{ selectedSpoiltItems.length }})</div>
               <div v-for="si in selectedSpoiltItems" :key="si.inventory_id"
                 style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-                <div style="flex:1;font-size:12px;font-weight:600;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ si.name }}</div>
+                <div style="flex:1;font-size:12px;font-weight:600;color:#1D1419;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ si.name }}</div>
                 <input v-model.number="si.qty" type="number" min="1"
                   style="width:52px;padding:4px 6px;border:1px solid #FDE68A;border-radius:7px;font-size:12px;font-weight:700;color:#D97706;text-align:center;outline:none;" />
                 <button @click.stop="removeSpoiltItem(si.inventory_id)"
@@ -739,27 +822,27 @@
 
           <!-- Customer/factory part: manual name -->
           <div v-else>
-            <label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:6px;">Describe the spoilt part</label>
+            <label style="font-size:11px;font-weight:700;color:#766770;display:block;margin-bottom:6px;">Describe the spoilt part</label>
             <input v-model="spoiltForm.part_name" placeholder="e.g. Customer's iPhone 13 Pro screen"
-              style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;" />
+              style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;" />
           </div>
 
           <!-- What happened -->
           <div>
-            <label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:6px;">What happened?</label>
+            <label style="font-size:11px;font-weight:700;color:#766770;display:block;margin-bottom:6px;">What happened?</label>
             <textarea v-model="spoiltForm.notes" rows="2" placeholder="Briefly describe how the part was spoilt..."
-              style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;resize:none;font-family:inherit;"></textarea>
+              style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;resize:none;font-family:inherit;"></textarea>
           </div>
 
-          <div style="border-top:1px solid #F1F5F9;"></div>
+          <div style="border-top:1px solid #F4EFE8;"></div>
 
           <!-- Replacement type -->
           <div>
-            <label style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:8px;">Was it replaced?</label>
+            <label style="font-size:11px;font-weight:700;color:#766770;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:8px;">Was it replaced?</label>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
               <button v-for="opt in replacementTypeOpts" :key="opt.value" @click="spoiltForm.replacement_type = opt.value; selectedReplacementItems = []"
                 :style="`border-radius:9px;padding:9px 4px;font-size:11px;font-weight:700;cursor:pointer;border:2px solid;text-align:center;transition:.15s;` +
-                  (spoiltForm.replacement_type === opt.value ? opt.activeStyle : 'background:#F8FAFC;border-color:#E2E8F0;color:#64748B;')">
+                  (spoiltForm.replacement_type === opt.value ? opt.activeStyle : 'background:#FAF7F2;border-color:#E3DAD0;color:#766770;')">
                 {{ opt.label }}
               </button>
             </div>
@@ -767,26 +850,26 @@
 
           <!-- Inventory replacement: multi-select (same style as Select Part) -->
           <div v-if="spoiltForm.replacement_type === 'inventory'">
-            <label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:6px;">
-              Pick replacement from stock <span style="font-weight:500;color:#94A3B8;">(select one or more)</span>
+            <label style="font-size:11px;font-weight:700;color:#766770;display:block;margin-bottom:6px;">
+              Pick replacement from stock <span style="font-weight:500;color:#766770;">(select one or more)</span>
             </label>
             <!-- Search + category -->
             <div style="display:flex;gap:8px;margin-bottom:8px;">
               <div style="flex:1;position:relative;">
-                <Search :size="13" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94A3B8;" />
+                <Search :size="13" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#766770;" />
                 <input v-model="replacementInvSearch" placeholder="Search parts..."
-                  style="width:100%;box-sizing:border-box;padding:8px 10px 8px 30px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;" />
+                  style="width:100%;box-sizing:border-box;padding:8px 10px 8px 30px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;" />
               </div>
               <select v-model="replacementInvCategory"
-                style="padding:8px 10px;border:1px solid #E2E8F0;border-radius:10px;font-size:12px;color:#475569;background:#fff;outline:none;">
+                style="padding:8px 10px;border:1px solid #E3DAD0;border-radius:10px;font-size:12px;color:#4A3D44;background:#fff;outline:none;">
                 <option value="">All</option>
                 <option v-for="cat in inventoryCategories" :key="cat" :value="cat">{{ cat }}</option>
               </select>
             </div>
             <!-- List -->
-            <div style="border:1px solid #E2E8F0;border-radius:10px;max-height:190px;overflow-y:auto;">
+            <div style="border:1px solid #E3DAD0;border-radius:10px;max-height:190px;overflow-y:auto;">
               <div v-if="invLoading" style="padding:10px;">
-                <div v-for="i in 3" :key="i" style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:4px;border-radius:8px;background:#F8FAFC;">
+                <div v-for="i in 3" :key="i" style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:4px;border-radius:8px;background:#FAF7F2;">
                   <div class="skeleton" style="width:18px;height:18px;border-radius:5px;"></div>
                   <div style="flex:1;">
                     <div class="skeleton" style="height:12px;width:60%;margin-bottom:6px;border-radius:4px;"></div>
@@ -794,29 +877,29 @@
                   </div>
                 </div>
               </div>
-              <div v-else-if="filteredReplacementInv.length === 0" style="padding:20px;text-align:center;font-size:12px;color:#94A3B8;">No parts found</div>
+              <div v-else-if="filteredReplacementInv.length === 0" style="padding:20px;text-align:center;font-size:12px;color:#766770;">No parts found</div>
               <div v-for="item in filteredReplacementInv" :key="item.id" @click="toggleReplacementItem(item)"
-                :style="'cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px;margin:4px;border-radius:8px;transition:all .1s;' + (replacementItemSelected(item.id) ? 'background:#EDE9FE;border:1px solid #7C3AED;' : 'background:#F8FAFC;border:1px solid transparent;')">
-                <div :style="'width:18px;height:18px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;' + (replacementItemSelected(item.id) ? 'background:#7C3AED;border:2px solid #7C3AED;' : 'border:2px solid #CBD5E1;background:#fff;')">
+                :style="'cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px;margin:4px;border-radius:8px;transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s .1s;' + (replacementItemSelected(item.id) ? 'background:#F7EAF0;border:1px solid #7A1E4E;' : 'background:#FAF7F2;border:1px solid transparent;')">
+                <div :style="'width:18px;height:18px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;' + (replacementItemSelected(item.id) ? 'background:#7A1E4E;border:2px solid #7A1E4E;' : 'border:2px solid #D2C5B8;background:#fff;')">
                   <CheckCircle v-if="replacementItemSelected(item.id)" :size="12" style="color:#fff;" />
                 </div>
                 <div style="flex:1;min-width:0;">
-                  <div style="font-size:13px;font-weight:700;color:#0F172A;">{{ item.name }}</div>
-                  <div style="font-size:11px;color:#64748B;">{{ item.model || '' }}{{ item.category ? ' · ' + item.category : '' }}</div>
+                  <div style="font-size:13px;font-weight:700;color:#1D1419;">{{ item.name }}</div>
+                  <div style="font-size:11px;color:#766770;">{{ item.model || '' }}{{ item.category ? ' · ' + item.category : '' }}</div>
                 </div>
                 <div style="text-align:right;flex-shrink:0;">
-                  <div style="font-size:12px;font-weight:700;color:#7C3AED;">{{ item.quantity }} in stock</div>
+                  <div style="font-size:12px;font-weight:700;color:#7A1E4E;">{{ item.quantity }} in stock</div>
                 </div>
               </div>
             </div>
             <!-- Cart -->
-            <div v-if="selectedReplacementItems.length" style="margin-top:8px;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:10px;padding:10px;">
-              <div style="font-size:11px;font-weight:700;color:#7C3AED;margin-bottom:8px;">Selected replacement ({{ selectedReplacementItems.length }})</div>
+            <div v-if="selectedReplacementItems.length" style="margin-top:8px;background:#F7EAF0;border:1px solid #E5CAD8;border-radius:10px;padding:10px;">
+              <div style="font-size:11px;font-weight:700;color:#7A1E4E;margin-bottom:8px;">Selected replacement ({{ selectedReplacementItems.length }})</div>
               <div v-for="ri in selectedReplacementItems" :key="ri.inventory_id"
                 style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-                <div style="flex:1;font-size:12px;font-weight:600;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ri.name }}</div>
+                <div style="flex:1;font-size:12px;font-weight:600;color:#1D1419;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ri.name }}</div>
                 <input v-model.number="ri.qty" type="number" min="1"
-                  style="width:52px;padding:4px 6px;border:1px solid #DDD6FE;border-radius:7px;font-size:12px;font-weight:700;color:#7C3AED;text-align:center;outline:none;" />
+                  style="width:52px;padding:4px 6px;border:1px solid #E5CAD8;border-radius:7px;font-size:12px;font-weight:700;color:#7A1E4E;text-align:center;outline:none;" />
                 <button @click.stop="removeReplacementItem(ri.inventory_id)"
                   style="background:#FEF2F2;border:none;color:#DC2626;border-radius:6px;width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                   <X :size="11" />
@@ -828,14 +911,14 @@
           <!-- External replacement -->
           <div v-if="spoiltForm.replacement_type === 'external'" style="display:flex;flex-direction:column;gap:8px;">
             <div>
-              <label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:5px;">Replacement Part Name</label>
+              <label style="font-size:11px;font-weight:700;color:#766770;display:block;margin-bottom:5px;">Replacement Part Name</label>
               <input v-model="spoiltForm.replacement_name" placeholder="e.g. iPhone 13 screen (aftermarket)"
-                style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;" />
+                style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;" />
             </div>
             <div>
-              <label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:5px;">Cost Paid (₦)</label>
+              <label style="font-size:11px;font-weight:700;color:#766770;display:block;margin-bottom:5px;">Cost Paid (₦)</label>
               <input v-model.number="spoiltForm.replacement_cost" type="number" min="0" placeholder="0"
-                style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;" />
+                style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;" />
             </div>
           </div>
 
@@ -858,25 +941,25 @@
       <div style="background:#fff;border-radius:20px;width:100%;max-width:480px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(15,23,42,0.3);">
 
         <!-- Header -->
-        <div style="padding:20px 20px 14px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <div style="padding:20px 20px 14px;border-bottom:1px solid #F4EFE8;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
           <div>
-            <div style="font-size:15px;font-weight:800;color:#0F172A;">Report Factory Defect</div>
-            <div style="font-size:12px;color:#64748B;margin-top:2px;">Log parts that arrived dead/broken from supplier</div>
+            <div style="font-size:15px;font-weight:800;color:#1D1419;">Report Factory Defect</div>
+            <div style="font-size:12px;color:#766770;margin-top:2px;">Log parts that arrived dead/broken from supplier</div>
           </div>
-          <button @click="closeFactoryDefectModal" style="background:#F1F5F9;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
-            <X :size="14" style="color:#64748B;" />
+          <button @click="closeFactoryDefectModal" style="background:#F4EFE8;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <X :size="14" style="color:#766770;" />
           </button>
         </div>
 
         <!-- Search + filter -->
-        <div style="padding:12px 16px;border-bottom:1px solid #F1F5F9;display:flex;gap:8px;flex-shrink:0;">
+        <div style="padding:12px 16px;border-bottom:1px solid #F4EFE8;display:flex;gap:8px;flex-shrink:0;">
           <div style="flex:1;position:relative;">
-            <Search :size="13" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94A3B8;" />
+            <Search :size="13" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#766770;" />
             <input v-model="fdSearch" placeholder="Search factory defective part..."
-              style="width:100%;box-sizing:border-box;padding:8px 10px 8px 30px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;outline:none;" />
+              style="width:100%;box-sizing:border-box;padding:8px 10px 8px 30px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;outline:none;" />
           </div>
           <select v-model="fdCategory"
-            style="padding:8px 10px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;color:#475569;background:#fff;outline:none;">
+            style="padding:8px 10px;border:1px solid #E3DAD0;border-radius:10px;font-size:13px;color:#4A3D44;background:#fff;outline:none;">
             <option value="">All Categories</option>
             <option v-for="cat in inventoryCategories" :key="cat" :value="cat">{{ cat }}</option>
           </select>
@@ -885,7 +968,7 @@
         <!-- Inventory List -->
         <div style="flex:1;overflow-y:auto;padding:10px 16px;">
           <div v-if="invLoading" style="padding:10px;">
-            <div v-for="i in 3" :key="i" style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:4px;border-radius:10px;border:1px solid #E2E8F0;background:#F8FAFC;">
+            <div v-for="i in 3" :key="i" style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:4px;border-radius:10px;border:1px solid #E3DAD0;background:#FAF7F2;">
               <div class="skeleton" style="width:18px;height:18px;border-radius:5px;"></div>
               <div style="flex:1;">
                 <div class="skeleton" style="height:12px;width:60%;margin-bottom:6px;border-radius:4px;"></div>
@@ -894,41 +977,41 @@
               <div class="skeleton" style="width:50px;height:12px;border-radius:4px;"></div>
             </div>
           </div>
-          <div v-else-if="fdFilteredInventory.length === 0" style="text-align:center;padding:30px;color:#94A3B8;font-size:13px;">No parts found</div>
+          <div v-else-if="fdFilteredInventory.length === 0" style="text-align:center;padding:30px;color:#766770;font-size:13px;">No parts found</div>
           <div v-for="item in fdFilteredInventory" :key="item.id"
             @click="factoryDefectModal.inventory_id = item.id"
-            :style="`display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:4px;transition:all .1s;${factoryDefectModal.inventory_id === item.id ? 'background:#F3F0FF;border:1px solid #7C3AED;' : 'background:#F8FAFC;border:1px solid transparent;'}`">
-            <div :style="`width:18px;height:18px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;${factoryDefectModal.inventory_id === item.id ? 'background:#7C3AED;border:2px solid #7C3AED;' : 'border:2px solid #CBD5E1;background:#fff;'}`">
+            :style="`display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:4px;transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s .1s;${factoryDefectModal.inventory_id === item.id ? 'background:#F3F0FF;border:1px solid #7A1E4E;' : 'background:#FAF7F2;border:1px solid transparent;'}`">
+            <div :style="`width:18px;height:18px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;${factoryDefectModal.inventory_id === item.id ? 'background:#7A1E4E;border:2px solid #7A1E4E;' : 'border:2px solid #D2C5B8;background:#fff;'}`">
               <CheckCircle v-if="factoryDefectModal.inventory_id === item.id" :size="12" style="color:#fff;" />
             </div>
             <div style="flex:1;min-width:0;">
-              <div style="font-size:13px;font-weight:700;color:#0F172A;">{{ item.name }}</div>
-              <div style="font-size:11px;color:#64748B;">{{ item.model || '' }} · {{ item.category }}</div>
+              <div style="font-size:13px;font-weight:700;color:#1D1419;">{{ item.name }}</div>
+              <div style="font-size:11px;color:#766770;">{{ item.model || '' }} · {{ item.category }}{{ item.subcategory ? ' › ' + item.subcategory : '' }}</div>
             </div>
             <div style="text-align:right;flex-shrink:0;">
-              <div style="font-size:12px;font-weight:700;color:#7C3AED;">{{ item.quantity }} in stock</div>
+              <div style="font-size:12px;font-weight:700;color:#7A1E4E;">{{ item.quantity }} in stock</div>
             </div>
           </div>
         </div>
 
         <!-- Form fields -->
-        <div style="padding:12px 16px;border-top:1px solid #F1F5F9;display:flex;flex-direction:column;gap:10px;flex-shrink:0;background:#FAFAFF;">
+        <div style="padding:12px 16px;border-top:1px solid #F4EFE8;display:flex;flex-direction:column;gap:10px;flex-shrink:0;background:#FAFAFF;">
           <div style="display:flex;gap:10px;">
             <div style="width:100px;">
-              <label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:4px;">Qty Defective</label>
+              <label style="font-size:11px;font-weight:700;color:#766770;display:block;margin-bottom:4px;">Qty Defective</label>
               <input v-model.number="factoryDefectModal.quantity" type="number" min="1"
-                style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #E2E8F0;border-radius:8px;font-size:13px;outline:none;" />
+                style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #E3DAD0;border-radius:8px;font-size:13px;outline:none;" />
             </div>
             <div style="flex:1;">
-              <label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:4px;">Notes (Optional)</label>
+              <label style="font-size:11px;font-weight:700;color:#766770;display:block;margin-bottom:4px;">Notes (Optional)</label>
               <input v-model="factoryDefectModal.notes" placeholder="e.g. Screen cracked in box"
-                style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #E2E8F0;border-radius:8px;font-size:13px;outline:none;" />
+                style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #E3DAD0;border-radius:8px;font-size:13px;outline:none;" />
             </div>
           </div>
         </div>
 
         <!-- Submit -->
-        <div style="padding:12px 16px;border-top:1px solid #F1F5F9;display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
+        <div style="padding:12px 16px;border-top:1px solid #F4EFE8;display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
           <div v-if="factoryDefectModal.error" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:8px 12px;font-size:12px;color:#DC2626;font-weight:600;">
             {{ factoryDefectModal.error }}
           </div>
@@ -1002,12 +1085,13 @@ async function undoFactoryDefect(id) {
 const activeTab    = ref('work')
 const expandedParts = ref(new Set())
 
-const partModal    = ref({ open: false, order: null, svc: null })
-const selectedParts = ref([])   // [{ inventory_id, part_name, qty }]
-const partSearch   = ref('')
-const partCategory = ref('')
-const partSaving   = ref(false)
-const partError    = ref('')
+const partModal       = ref({ open: false, order: null, svc: null })
+const selectedParts   = ref([])   // [{ inventory_id, part_name, qty }]
+const partSearch      = ref('')
+const partCategory    = ref('')
+const partSubcategory = ref('')
+const partSaving      = ref(false)
+const partError       = ref('')
 
 const noPartModal  = ref({ open: false, order: null, svc: null })
 const noPartForm   = ref({ reason: '' })
@@ -1031,7 +1115,7 @@ const spoiltTypeOpts = [
   { value: 'shop_part',     label: "Shop Part",         activeStyle: 'background:#FEF3C7;border-color:#D97706;color:#D97706;' },
 ]
 const replacementTypeOpts = [
-  { value: 'inventory', label: 'From Stock',    activeStyle: 'background:#F5F3FF;border-color:#7C3AED;color:#7C3AED;' },
+  { value: 'inventory', label: 'From Stock',    activeStyle: 'background:#F7EAF0;border-color:#7A1E4E;color:#7A1E4E;' },
   { value: 'external',  label: 'Bought Outside',activeStyle: 'background:#F0FDF4;border-color:#16A34A;color:#16A34A;' },
   { value: 'none',      label: 'No Replacement',activeStyle: 'background:#FEF2F2;border-color:#DC2626;color:#DC2626;' },
 ]
@@ -1041,7 +1125,7 @@ const filteredSpoiltInv = computed(() => {
   const cat = spoiltInvCategory.value
   return (admin.inventory || []).filter(i =>
     i.quantity > 0 &&
-    (!q || i.name?.toLowerCase().includes(q) || i.model?.toLowerCase().includes(q)) &&
+    (!q || i.name?.toLowerCase().includes(q) || i.model?.toLowerCase().includes(q) || (i.subcategory || '').toLowerCase().includes(q)) &&
     (!cat || i.category === cat || i.type === cat)
   )
 })
@@ -1050,7 +1134,7 @@ const filteredReplacementInv = computed(() => {
   const cat = replacementInvCategory.value
   return (admin.inventory || []).filter(i =>
     i.quantity > 0 &&
-    (!q || i.name?.toLowerCase().includes(q) || i.model?.toLowerCase().includes(q)) &&
+    (!q || i.name?.toLowerCase().includes(q) || i.model?.toLowerCase().includes(q) || (i.subcategory || '').toLowerCase().includes(q)) &&
     (!cat || i.category === cat || i.type === cat)
   )
 })
@@ -1177,6 +1261,18 @@ const historyPerPage = ref(12)
 const historyData    = ref([])
 const historyTotal   = ref(0)
 const historyLoading = ref(false)
+const expandedHistoryTickets = ref(new Set())
+
+function toggleHistoryTicket(key) {
+  const next = new Set(expandedHistoryTickets.value)
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  expandedHistoryTickets.value = next
+}
+
+function ticketTotalCost(ticket) {
+  return (ticket.services || []).reduce((sum, s) => sum + (Number(s.cost) || 0), 0)
+}
 
 const historyTotalPages = computed(() => Math.ceil(historyTotal.value / historyPerPage.value) || 1)
 const historyStartIndex = computed(() => (historyPage.value - 1) * historyPerPage.value)
@@ -1202,6 +1298,19 @@ const paginatedHistoryCards = computed(() => {
 
 const paginatedHistoryTickets = computed(() => groupServiceCardsByTicket(paginatedHistoryCards.value))
 
+const allHistoryExpanded = computed(() =>
+  paginatedHistoryTickets.value.length > 0 &&
+  paginatedHistoryTickets.value.every(t => expandedHistoryTickets.value.has(t.key))
+)
+
+function toggleAllHistoryTickets() {
+  if (allHistoryExpanded.value) {
+    expandedHistoryTickets.value = new Set()
+  } else {
+    expandedHistoryTickets.value = new Set(paginatedHistoryTickets.value.map(t => t.key))
+  }
+}
+
 const tabs = computed(() => [
   { key: 'work',    label: 'My Work',  count: groupServiceCardsByTicket(workServiceCards.value).length },
   { key: 'history', label: 'History',  count: stats.value.completed_total || historyServiceCards.value.length },
@@ -1217,11 +1326,21 @@ const statCards = computed(() => [
 
 const inventoryList       = computed(() => admin.inventory || [])
 const inventoryCategories = computed(() => [...new Set(inventoryList.value.map(i => i.category || i.type).filter(Boolean))])
+const partSubcategories   = computed(() => {
+  if (!partCategory.value) return []
+  return [...new Set(
+    inventoryList.value
+      .filter(i => (i.category === partCategory.value || i.type === partCategory.value) && i.subcategory)
+      .map(i => i.subcategory)
+  )].sort()
+})
 const filteredInventory   = computed(() => {
+  const q = partSearch.value.toLowerCase()
   return inventoryList.value.filter(i => {
-    const matchSearch = !partSearch.value || i.name?.toLowerCase().includes(partSearch.value.toLowerCase()) || i.model?.toLowerCase().includes(partSearch.value.toLowerCase())
+    const matchSearch = !q || i.name?.toLowerCase().includes(q) || i.model?.toLowerCase().includes(q) || (i.subcategory || '').toLowerCase().includes(q)
     const matchCat    = !partCategory.value || i.category === partCategory.value || i.type === partCategory.value
-    return matchSearch && matchCat
+    const matchSub    = !partSubcategory.value || i.subcategory === partSubcategory.value
+    return matchSearch && matchCat && matchSub
   })
 })
 
@@ -1653,7 +1772,7 @@ function partTypeBadge(t) {
   const base = 'font-size:9px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap;flex-shrink:0;'
   if (t === 'spoilt')      return base + 'background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;'
   if (t === 'replacement') return base + 'background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;'
-  return base + 'background:#F5F3FF;color:#7C3AED;border:1px solid #DDD6FE;'
+  return base + 'background:#F7EAF0;color:#7A1E4E;border:1px solid #E5CAD8;'
 }
 function partRowBg(t) {
   if (t === 'spoilt')      return 'background:#FFFBFB;'
@@ -1672,6 +1791,7 @@ async function openPartModal(order, svc) {
   selectedParts.value = []
   partSearch.value    = ''
   partCategory.value  = ''
+  partSubcategory.value = ''
   partError.value     = ''
   // Fetch ONCE: Only load from server if not already in memory
   if (!admin.invFullyLoaded) {
@@ -1751,14 +1871,14 @@ function orderStatusStyle(s) {
   if (s === 'In Progress') return 'background:#FFF7ED;color:#C2410C;'
   if (s === 'Completed')   return 'background:#DCFCE7;color:#166534;'
   if (s === 'Ready for Pickup')       return 'background:#DBEAFE;color:#1E40AF;'
-  return 'background:#F1F5F9;color:#475569;'
+  return 'background:#F4EFE8;color:#4A3D44;'
 }
 
 function svcStatusStyle(s) {
   if (s === 'In Progress') return 'background:#FFF7ED;color:#C2410C;'
   if (s === 'Completed')   return 'background:#DCFCE7;color:#16A34A;'
   if (s === 'Voided')      return 'background:#FEF2F2;color:#DC2626;'
-  return 'background:#F1F5F9;color:#475569;'
+  return 'background:#F4EFE8;color:#4A3D44;'
 }
 
 // ── Mount ────────────────────────────────────────────────────────
@@ -1780,7 +1900,7 @@ const fdFilteredInventory = computed(() => {
   if (fdCategory.value) list = list.filter(i => i.category === fdCategory.value)
   const q = fdSearch.value.trim().toLowerCase()
   if (q) {
-    list = list.filter(i => i.name.toLowerCase().includes(q) || (i.model && i.model.toLowerCase().includes(q)))
+    list = list.filter(i => i.name.toLowerCase().includes(q) || (i.model && i.model.toLowerCase().includes(q)) || (i.subcategory && i.subcategory.toLowerCase().includes(q)))
   }
   return list
 })
@@ -1819,7 +1939,7 @@ async function submitFactoryDefect() {
       notes: factoryDefectModal.notes
     })
     toast('success', 'Factory defect logged and moved to returns.')
-    confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 }, colors: ['#8b5cf6', '#a78bfa'] })
+    confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 }, colors: ['#7A1E4E', '#B96A92'] })
     closeFactoryDefectModal()
     admin.fetchInventory() // refresh stock
   } catch (e) {
@@ -1847,7 +1967,7 @@ onMounted(() => {
   animation: shimmer 2s infinite linear;
 }
 .list-enter-active, .list-leave-active {
-  transition: all 0.4s ease;
+  transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s 0.4s ease;
 }
 .list-enter-from {
   opacity: 0;
@@ -1860,10 +1980,10 @@ onMounted(() => {
 
 /* Swipe-left: card slides out to the left (heading back to the workbench) */
 .swipe-enter-active {
-  transition: all 0.4s ease;
+  transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s 0.4s ease;
 }
 .swipe-leave-active {
-  transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s 0.45s cubic-bezier(0.4, 0, 0.2, 1);
   position: absolute;
   width: calc(100% - 32px);
 }
@@ -1881,10 +2001,10 @@ onMounted(() => {
 
 /* Work tab: returned card slides in from the right (arriving from History) */
 .work-enter-active {
-  transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .work-leave-active {
-  transition: all 0.35s ease;
+  transition:background-color 0.15s,border-color 0.15s,color 0.15s,opacity 0.15s 0.35s ease;
   position: absolute;
   width: calc(100% - 32px);
 }
@@ -1906,7 +2026,7 @@ onMounted(() => {
 }
 
 .skeleton-card {
-  background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+  background: linear-gradient(90deg, #F4EFE8 25%, #E3DAD0 50%, #F4EFE8 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }

@@ -36,6 +36,7 @@ function filterInventoryItems(allItems, params = {}) {
         String(i.name || '').toLowerCase().includes(q) ||
         String(i.sku || '').toLowerCase().includes(q) ||
         String(i.category || i.type || '').toLowerCase().includes(q) ||
+        String(i.subcategory || '').toLowerCase().includes(q) ||
         String(i.model || i.device_model || '').toLowerCase().includes(q) ||
         String(i.variant || '').toLowerCase().includes(q)
     )
@@ -51,6 +52,15 @@ function filterInventoryItems(allItems, params = {}) {
       const norm = normalizeCategory(i.category || i.type || 'General').toLowerCase()
       return raw === targetRaw || norm === targetNorm
     })
+  }
+  if (params.subcategory && params.subcategory !== 'all') {
+    const subFilter = String(params.subcategory).trim()
+    if (subFilter === '__none__') {
+      items = items.filter((i) => !String(i.subcategory || '').trim())
+    } else {
+      const targetSub = subFilter.toLowerCase()
+      items = items.filter((i) => String(i.subcategory || '').trim().toLowerCase() === targetSub)
+    }
   }
   if (params.stock && params.stock !== 'all') {
     items = items.filter((i) => {
@@ -157,6 +167,18 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
   if (method === 'get' && path === '/inventory/stats') {
     const allItems = await listCollection('Inventory')
     const categories = [...new Set(allItems.map((i) => i.category || i.type).filter(Boolean))].sort()
+    const subMap = new Map()
+    for (const i of allItems) {
+      const cat = String(i.category || i.type || 'General').trim() || 'General'
+      const sub = String(i.subcategory || '').trim()
+      if (!sub) continue
+      if (!subMap.has(cat)) subMap.set(cat, new Set())
+      subMap.get(cat).add(sub)
+    }
+    const subcategories_by_category = {}
+    for (const [cat, set] of subMap.entries()) {
+      subcategories_by_category[cat] = [...set].sort((a, b) => a.localeCompare(b))
+    }
     const items = filterInventoryItems(allItems, params)
     let total_stock = 0, cost_value = 0, selling_value = 0, low_stock = 0, out_of_stock = 0
     for (const i of items) {
@@ -168,7 +190,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
       if (qty <= 0) out_of_stock += 1
       else if (qty <= min) low_stock += 1
     }
-    return { total_skus: items.length, total_stock, cost_value, selling_value, low_stock, out_of_stock, categories }
+    return { total_skus: items.length, total_stock, cost_value, selling_value, low_stock, out_of_stock, categories, subcategories_by_category }
   }
 
   if (method === 'get' && (path === '/inventory' || path === '/inventory/public')) {
@@ -177,6 +199,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
     const normalized = items.map((i) => ({
       ...i,
       category: i.category || i.type || 'General',
+      subcategory: String(i.subcategory || '').trim(),
       low_stock_threshold: i.low_stock_threshold ?? i.min_stock ?? 3,
       model: i.model || i.device_model || 'Universal',
     }))
@@ -231,43 +254,199 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
     return [...new Set(inv.map((i) => i.category || i.type).filter(Boolean))].sort()
   }
   if (method === 'get' && path === '/categories') {
-    const inv = await listCollection('Inventory')
+    const [inv, savedCats] = await Promise.all([
+      listCollection('Inventory'),
+      listCollection('Categories').catch(() => []),
+    ])
     const map = new Map()
-    for (const i of inv) {
-      const cat = String(i.category || i.type || 'General').trim() || 'General'
+    const ensureCat = (catName) => {
+      const cat = String(catName || 'General').trim() || 'General'
       if (!map.has(cat)) {
         map.set(cat, {
           category_name: cat,
           total_skus: 0,
           total_stock: 0,
+          total_units: 0,
           low_stock: 0,
+          low_stock_skus: 0,
           out_of_stock: 0,
           cost_value: 0,
           selling_value: 0,
+          total_value: 0,
+          _subMap: new Map(),
         })
       }
-      const entry = map.get(cat)
+      return map.get(cat)
+    }
+
+    // Seed saved categories & subcategories first (so 0-SKU entries appear immediately)
+    for (const sc of savedCats || []) {
+      const catName = String(sc.name || sc.category_name || '').trim()
+      if (!catName) continue
+      const entry = ensureCat(catName)
+      for (const subRaw of (Array.isArray(sc.subcategories) ? sc.subcategories : [])) {
+        const sub = String(subRaw || '').trim()
+        if (sub && !entry._subMap.has(sub)) {
+          entry._subMap.set(sub, { name: sub, total_skus: 0, total_stock: 0 })
+        }
+      }
+    }
+
+    for (const i of inv) {
+      const cat = String(i.category || i.type || 'General').trim() || 'General'
+      const sub = String(i.subcategory || '').trim()
+      const entry = ensureCat(cat)
       const qty = Number(i.quantity) || 0
       const min = Number(i.low_stock_threshold ?? i.min_stock ?? 3)
       entry.total_skus += 1
       entry.total_stock += qty
+      entry.total_units += qty
       entry.cost_value += qty * (Number(i.cost_price) || 0)
       entry.selling_value += qty * (Number(i.selling_price) || 0)
+      entry.total_value = entry.selling_value
       if (qty <= 0) entry.out_of_stock += 1
-      else if (qty <= min) entry.low_stock += 1
+      else if (qty <= min) {
+        entry.low_stock += 1
+        entry.low_stock_skus += 1
+      }
+      if (sub) {
+        if (!entry._subMap.has(sub)) {
+          entry._subMap.set(sub, { name: sub, total_skus: 0, total_stock: 0 })
+        }
+        const se = entry._subMap.get(sub)
+        se.total_skus += 1
+        se.total_stock += qty
+      }
     }
-    const categories = Array.from(map.values()).sort((a, b) => a.category_name.localeCompare(b.category_name))
+    const categories = Array.from(map.values())
+      .map(({ _subMap, ...rest }) => ({
+        ...rest,
+        subcategories: Array.from(_subMap.values()).sort((a, b) => a.name.localeCompare(b.name)),
+      }))
+      .sort((a, b) => a.category_name.localeCompare(b.category_name))
     return { categories }
+  }
+  if (method === 'post' && path === '/categories') {
+    const name = String(body?.name || body?.category_name || '').trim()
+    if (!name) throw httpError(422, 'Category name is required.')
+    const savedCats = await listCollection('Categories').catch(() => [])
+    const existing = savedCats.find((c) => String(c.name || '').trim().toLowerCase() === name.toLowerCase())
+    if (!existing) {
+      const id = uid('cat')
+      await upsertDoc('Categories', id, { name, subcategories: [], created_at: new Date().toISOString() })
+      await logActivity('category.created', `Created inventory category "${name}"`)
+    }
+    return { ok: true, message: `Category "${name}" saved.`, category: { name } }
+  }
+  if (method === 'post' && path === '/subcategories') {
+    const category = String(body?.category || '').trim()
+    const rawNames = Array.isArray(body?.names)
+      ? body.names
+      : String(body?.name || body?.subcategory || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+    if (!category || !rawNames.length) throw httpError(422, 'Category and subcategory name are required.')
+    const savedCats = await listCollection('Categories').catch(() => [])
+    const existing = savedCats.find((c) => String(c.name || '').trim().toLowerCase() === category.toLowerCase())
+    const currentSubs = Array.isArray(existing?.subcategories) ? [...existing.subcategories] : []
+    const lowerSet = new Set(currentSubs.map((s) => String(s).trim().toLowerCase()))
+    const added = []
+    for (const n of rawNames) {
+      const clean = String(n || '').trim()
+      if (clean && !lowerSet.has(clean.toLowerCase())) {
+        currentSubs.push(clean)
+        lowerSet.add(clean.toLowerCase())
+        added.push(clean)
+      }
+    }
+    if (existing) {
+      await patchDoc('Categories', existing.id, { subcategories: currentSubs, updated_at: new Date().toISOString() })
+    } else {
+      await upsertDoc('Categories', uid('cat'), {
+        name: category,
+        subcategories: currentSubs,
+        created_at: new Date().toISOString(),
+      })
+    }
+    if (added.length) {
+      await logActivity('subcategory.created', `Added subcategory "${added.join(', ')}" under "${category}"`)
+    }
+    return { ok: true, message: `Added ${added.length || rawNames.length} subcategory(s) under "${category}".`, subcategories: currentSubs }
+  }
+  if (method === 'put' && path === '/subcategories/rename') {
+    const category = String(body?.category || '').trim()
+    const from = String(body?.old_name || body?.from || '').trim()
+    const to = String(body?.new_name || body?.to || '').trim()
+    if (category && from && to && from !== to) {
+      const [inv, savedCats] = await Promise.all([
+        listCollection('Inventory'),
+        listCollection('Categories').catch(() => []),
+      ])
+      const matches = inv.filter(
+        (i) =>
+          (i.category || i.type || 'General') === category &&
+          String(i.subcategory || '').trim().toLowerCase() === from.toLowerCase()
+      )
+      await Promise.all(matches.map((i) => patchDoc('Inventory', i.id, { subcategory: to })))
+      const catDoc = savedCats.find((c) => String(c.name || '').trim().toLowerCase() === category.toLowerCase())
+      if (catDoc) {
+        const nextSubs = [...new Set((catDoc.subcategories || []).map((s) =>
+          String(s).trim().toLowerCase() === from.toLowerCase() ? to : s
+        ))]
+        await patchDoc('Categories', catDoc.id, { subcategories: nextSubs, updated_at: new Date().toISOString() })
+      }
+      await logActivity('subcategory.renamed', `Renamed subcategory "${category} › ${from}" to "${to}" (${matches.length} items)`)
+      return { ok: true, message: `Renamed subcategory "${from}" to "${to}" (${matches.length} items).` }
+    }
+    return { ok: true, message: 'No items changed.' }
+  }
+  if (method === 'delete' && path === '/subcategories') {
+    const category = String(body?.category || params?.category || '').trim()
+    const name = String(body?.name || body?.subcategory || params?.name || '').trim()
+    if (category && name) {
+      const [inv, savedCats] = await Promise.all([
+        listCollection('Inventory'),
+        listCollection('Categories').catch(() => []),
+      ])
+      const matches = inv.filter(
+        (i) =>
+          (i.category || i.type || 'General') === category &&
+          String(i.subcategory || '').trim().toLowerCase() === name.toLowerCase()
+      )
+      await Promise.all(matches.map((i) => patchDoc('Inventory', i.id, { subcategory: '' })))
+      const catDoc = savedCats.find((c) => String(c.name || '').trim().toLowerCase() === category.toLowerCase())
+      if (catDoc) {
+        const nextSubs = (catDoc.subcategories || []).filter(
+          (s) => String(s).trim().toLowerCase() !== name.toLowerCase()
+        )
+        await patchDoc('Categories', catDoc.id, { subcategories: nextSubs, updated_at: new Date().toISOString() })
+      }
+      await logActivity('subcategory.cleared', `Removed subcategory "${category} › ${name}" (${matches.length} items updated)`)
+      return { ok: true, message: `Removed subcategory "${name}" (${matches.length} item(s) updated).` }
+    }
+    return { ok: true, message: 'No items changed.' }
   }
   if (method === 'post' && path === '/categories/merge') {
     const source = body?.source_category || body?.source
     const target = body?.target_category || body?.target
     if (source && target && source !== target) {
-      const inv = await listCollection('Inventory')
+      const [inv, savedCats] = await Promise.all([
+        listCollection('Inventory'),
+        listCollection('Categories').catch(() => []),
+      ])
       const matches = inv.filter((i) => (i.category || i.type || 'General') === source)
       await Promise.all(
         matches.map((i) => patchDoc('Inventory', i.id, { category: target, type: target }))
       )
+      const srcDoc = savedCats.find((c) => String(c.name || '').trim().toLowerCase() === String(source).toLowerCase())
+      const tgtDoc = savedCats.find((c) => String(c.name || '').trim().toLowerCase() === String(target).toLowerCase())
+      if (srcDoc) {
+        const mergedSubs = [...new Set([...(tgtDoc?.subcategories || []), ...(srcDoc.subcategories || [])])]
+        if (tgtDoc) await patchDoc('Categories', tgtDoc.id, { subcategories: mergedSubs, updated_at: new Date().toISOString() })
+        else if (mergedSubs.length) await upsertDoc('Categories', uid('cat'), { name: target, subcategories: mergedSubs, created_at: new Date().toISOString() })
+        await removeDoc('Categories', srcDoc.id)
+      }
       await logActivity('category.merged', `Merged category "${source}" into "${target}" (${matches.length} items)`)
       return { ok: true, message: `Merged "${source}" into "${target}" (${matches.length} items).` }
     }
@@ -277,11 +456,16 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
     const from = body?.old_name || body?.from || body?.source
     const to = body?.new_name || body?.to || body?.target
     if (from && to && from !== to) {
-      const inv = await listCollection('Inventory')
+      const [inv, savedCats] = await Promise.all([
+        listCollection('Inventory'),
+        listCollection('Categories').catch(() => []),
+      ])
       const matches = inv.filter((i) => (i.category || i.type || 'General') === from)
       await Promise.all(
         matches.map((i) => patchDoc('Inventory', i.id, { category: to, type: to }))
       )
+      const srcDoc = savedCats.find((c) => String(c.name || '').trim().toLowerCase() === String(from).toLowerCase())
+      if (srcDoc) await patchDoc('Categories', srcDoc.id, { name: to, updated_at: new Date().toISOString() })
       await logActivity('category.renamed', `Renamed category "${from}" to "${to}" (${matches.length} items)`)
       return { ok: true, message: `Renamed "${from}" to "${to}" (${matches.length} items).` }
     }
@@ -291,11 +475,16 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
     const name = body?.category || body?.name || params?.name
     const reassignTo = body?.reassign_to || 'General'
     if (name) {
-      const inv = await listCollection('Inventory')
+      const [inv, savedCats] = await Promise.all([
+        listCollection('Inventory'),
+        listCollection('Categories').catch(() => []),
+      ])
       const matches = inv.filter((i) => (i.category || i.type || 'General') === name)
       await Promise.all(
         matches.map((i) => patchDoc('Inventory', i.id, { category: reassignTo, type: reassignTo }))
       )
+      const srcDoc = savedCats.find((c) => String(c.name || '').trim().toLowerCase() === String(name).toLowerCase())
+      if (srcDoc) await removeDoc('Categories', srcDoc.id)
       await logActivity('category.deleted', `Removed category "${name}" (${matches.length} items reassigned to "${reassignTo}")`)
       return { ok: true, message: `Category "${name}" removed (${matches.length} items moved to "${reassignTo}").` }
     }
@@ -380,6 +569,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
       const model = String(row.model || '').trim()
       const variant = String(row.variant || '').trim()
       const category = String(row.category || 'General').trim() || 'General'
+      const subcategory = String(row.subcategory || '').trim()
       const cleanedName = cleanPartName(row.name, model)
 
       totalCost += cost * qty
@@ -394,12 +584,14 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
       let invId
       let finalSelling = selling
       let finalCategory = category
+      let finalSubcategory = subcategory
       let finalModel = model || 'Universal'
 
       if (inv) {
         invId = inv.id
         finalSelling = selling > 0 ? selling : Number(inv.selling_price || 0)
         finalCategory = inv.category || category
+        finalSubcategory = subcategory || String(inv.subcategory || '').trim()
         finalModel = inv.model || inv.device_model || finalModel
         const updatePayload = {
           quantity: firestoreIncrement(qty),
@@ -411,6 +603,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
           updatePayload.category = category
           updatePayload.type = category
         }
+        if (subcategory) updatePayload.subcategory = subcategory
         if (cleanedName) updatePayload.name = cleanedName
         batchOps.push({ type: 'set', col: 'Inventory', id: invId, data: updatePayload, merge: true })
       } else {
@@ -423,6 +616,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
           variant,
           type: category,
           category,
+          subcategory,
           quantity: qty,
           cost_price: cost,
           selling_price: selling,
@@ -446,6 +640,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
             id: String(invId),
             name: cleanedName || 'Part',
             category: finalCategory || 'Accessories',
+            subcategory: finalSubcategory,
             device_model: finalModel,
             selling_price: finalSelling,
             inStock: true,
@@ -460,6 +655,7 @@ export async function handleCatalogAndOps(method, path, body = {}, params = {}) 
         model,
         variant,
         category,
+        subcategory: finalSubcategory,
         quantity: qty,
         cost_price: cost,
         selling_price: selling,

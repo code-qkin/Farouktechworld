@@ -541,3 +541,83 @@ test('13. Supplier Proforma Invoice parser (Huade RMB template with metadata, me
   assert.equal(res.items[11].model, 'iPhone 17 Pro')
   assert.equal(res.items[11].variant, 'Silver')
 })
+
+test('14. Optional inventory subcategories (create with/without, filter, nested counts, rename, clear, parser)', async () => {
+  await http.post('/auth/login', { email: 'admin@farouktechworld.com', password: 'farouk123' })
+
+  // 1. Create two items in the same category: one WITH subcategory, one WITHOUT
+  const { data: withSub } = await http.post('/inventory', {
+    name: 'Subcat Test Screen OLED',
+    model: 'iPhone 15 Pro',
+    category: 'QA_Subcat_Screens',
+    subcategory: 'OLED',
+    quantity: 5,
+    cost_price: 40000,
+    selling_price: 75000,
+  })
+  const { data: withoutSub } = await http.post('/inventory', {
+    name: 'Subcat Test Screen Plain',
+    model: 'iPhone 14',
+    category: 'QA_Subcat_Screens',
+    subcategory: '',
+    quantity: 3,
+    cost_price: 25000,
+    selling_price: 50000,
+  })
+  assert.equal(withSub.subcategory, 'OLED')
+  assert.equal(withoutSub.subcategory, '')
+
+  // 2. Filter by category only -> returns both
+  const { data: allInCat } = await http.get('/inventory', { params: { all: '1', type: 'QA_Subcat_Screens' } })
+  assert.equal(allInCat.length, 2)
+
+  // 3. Filter by subcategory = OLED -> returns only withSub
+  const { data: onlyOled } = await http.get('/inventory', { params: { all: '1', type: 'QA_Subcat_Screens', subcategory: 'OLED' } })
+  assert.equal(onlyOled.length, 1)
+  assert.equal(onlyOled[0].id, withSub.id)
+
+  // 4. Filter by subcategory = __none__ -> returns only withoutSub
+  const { data: onlyNone } = await http.get('/inventory', { params: { all: '1', type: 'QA_Subcat_Screens', subcategory: '__none__' } })
+  assert.equal(onlyNone.length, 1)
+  assert.equal(onlyNone[0].id, withoutSub.id)
+
+  // 5. GET /categories includes nested subcategories with accurate counts
+  const { data: catRes } = await http.get('/categories')
+  const qaCat = (catRes.categories || []).find(c => c.category_name === 'QA_Subcat_Screens')
+  assert.ok(qaCat, 'QA_Subcat_Screens category must exist')
+  assert.equal(qaCat.total_skus, 2)
+  assert.equal(qaCat.subcategories.length, 1)
+  assert.equal(qaCat.subcategories[0].name, 'OLED')
+  assert.equal(qaCat.subcategories[0].total_skus, 1)
+
+  // 6. Rename subcategory OLED -> OLED Original
+  await http.put('/subcategories/rename', { category: 'QA_Subcat_Screens', old_name: 'OLED', new_name: 'OLED Original' })
+  const { data: renamedRes } = await http.get('/inventory', { params: { all: '1', type: 'QA_Subcat_Screens', subcategory: 'OLED Original' } })
+  assert.equal(renamedRes.length, 1)
+  assert.equal(renamedRes[0].id, withSub.id)
+
+  // 7. Clear subcategory -> item remains in category with subcategory === ''
+  await http.delete('/subcategories', { data: { category: 'QA_Subcat_Screens', name: 'OLED Original' } })
+  const { data: afterClear } = await http.get('/inventory', { params: { all: '1', type: 'QA_Subcat_Screens', subcategory: '__none__' } })
+  assert.equal(afterClear.length, 2)
+
+  // 8. Persisted category & subcategories (0-SKU creation via Manage Categories drawer)
+  await http.post('/categories', { name: 'QA_Saved_Cables' })
+  await http.post('/subcategories', { category: 'QA_Saved_Cables', name: 'USB-C, Lightning' })
+  const { data: catAfterSaved } = await http.get('/categories')
+  const savedCat = (catAfterSaved.categories || []).find(c => c.category_name === 'QA_Saved_Cables')
+  assert.ok(savedCat, 'QA_Saved_Cables should appear even with 0 SKUs')
+  assert.equal(savedCat.total_skus, 0)
+  assert.deepEqual(savedCat.subcategories.map(s => s.name), ['Lightning', 'USB-C'])
+
+  // 9. Spreadsheet parser parses optional subcategory column
+  const { parseStockSpreadsheetRows } = await import('../apps/admin/src/api/firebase/stockSpreadsheetParser.js')
+  const parsed = parseStockSpreadsheetRows([
+    ['name', 'model', 'variant', 'category', 'subcategory', 'qty', 'cost_price', 'selling_price'],
+    ['OLED Screen', 'iPhone 15 Pro', 'Black', 'Screens', 'OLED', 4, 50000, 90000],
+    ['Tempered Glass', 'iPhone 15', '', 'Accessories', '', 10, 1000, 3000],
+  ])
+  assert.equal(parsed.items.length, 2)
+  assert.equal(parsed.items[0].subcategory, 'OLED')
+  assert.equal(parsed.items[1].subcategory, '')
+})

@@ -486,6 +486,7 @@ export function parseStockSpreadsheetRows(rows, options = {}) {
       const modelIdx = headerRow.findIndex((h) => h === 'model' || h === 'device' || h === 'device model')
       const variantIdx = headerRow.findIndex((h) => h === 'variant' || h === 'color' || h === 'color/variant')
       const catIdx = headerRow.findIndex((h) => h === 'category' || h === 'type')
+      const subcatIdx = headerRow.findIndex((h) => h === 'subcategory' || h === 'sub_category' || h === 'sub category' || h === 'sub-category')
       const sellIdx = headerRow.findIndex((h) =>
         h === 'selling_price' || h === 'price' || h === 'selling' || h === 'retail price'
       )
@@ -500,6 +501,7 @@ export function parseStockSpreadsheetRows(rows, options = {}) {
       const category = catIdx !== -1
         ? normalizeCategory(String(r[catIdx] ?? '').trim() || currentSectionCategory || detectCategory(name))
         : (currentSectionCategory || detectCategory(name))
+      const subcategory = subcatIdx !== -1 ? String(r[subcatIdx] ?? '').trim() : ''
       const qtyVal = qtyIdx !== -1 ? parseNumber(r[qtyIdx]) : 1
       const costVal = costIdx !== -1 ? parseNumber(r[costIdx]) : 0
       const sellVal = sellIdx !== -1 ? parseNumber(r[sellIdx]) : NaN
@@ -512,6 +514,7 @@ export function parseStockSpreadsheetRows(rows, options = {}) {
         model,
         variant,
         category,
+        subcategory,
         quantity: Number.isFinite(qtyVal) && qtyVal > 0 ? Math.round(qtyVal) : 1,
         cost_price: Number.isFinite(costVal) && costVal >= 0 ? costVal : 0,
         selling_price: Number.isFinite(sellVal) && sellVal >= 0 ? sellVal : '',
