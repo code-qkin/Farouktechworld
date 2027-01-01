@@ -1,6 +1,151 @@
 <template>
   <div style="min-height:100vh;background:#F4EFE8;font-family:'DM Sans',system-ui,sans-serif;padding-bottom:100px">
 
+    <!-- ── MANAGE CATEGORIES DRAWER (LIKE SERVICE PRICES) ─────────────────────── -->
+    <SideDrawer v-model="categoryDrawerOpen" title="Manage Categories" subtitle="Create categories and add subcategories to organize inventory" width="620px">
+      <!-- Top Actions in Drawer -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;flex-wrap:wrap">
+        <div style="position:relative;flex:1;min-width:180px">
+          <Search :size="13" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#766770;pointer-events:none" />
+          <input v-model="drawerCatSearch" placeholder="Filter categories or subcategories…"
+            style="width:100%;border:1px solid #E3DAD0;border-radius:8px;padding:7px 10px 7px 30px;font-size:12.5px;outline:none;box-sizing:border-box" />
+        </div>
+        <button @click="openMergeCategory()"
+          style="background:#fff;color:#4A3D44;border:1px solid #E3DAD0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap">
+          <ArrowRightLeft :size="13" /> Merge
+        </button>
+        <button @click="openNewCategory()"
+          style="background:#7A1E4E;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap">
+          <Plus :size="14" /> New Category
+        </button>
+      </div>
+
+      <div v-if="admin.categoriesLoading" style="padding:40px 20px;text-align:center;color:#766770;font-size:13px">
+        Loading categories…
+      </div>
+
+      <div v-else style="display:flex;flex-direction:column;gap:12px">
+        <div v-for="cat in drawerFilteredCategories" :key="cat.category_name"
+          style="background:#fff;border:1px solid #E3DAD0;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03)">
+
+          <!-- Category Card Header -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FAF7F2;border-bottom:1px solid #E3DAD0;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;min-width:0" @click="toggleCatDrawer(cat.category_name)">
+              <component :is="isCatDrawerOpen(cat.category_name) ? ChevronDown : ChevronRight" :size="16" style="color:#766770;flex-shrink:0" />
+              <div style="min-width:0">
+                <div style="font-size:14px;font-weight:800;color:#1D1419;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cat.category_name }}</div>
+                <div style="font-size:11.5px;color:#766770;margin-top:1px">
+                  {{ (cat.subcategories || []).length }} subcategor{{ (cat.subcategories || []).length === 1 ? 'y' : 'ies' }} · <strong>{{ cat.total_skus }}</strong> SKUs · {{ Number(cat.total_units ?? cat.total_stock ?? 0).toLocaleString() }} units
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+              <button @click="openAddSubcategory(cat.category_name)"
+                style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700;color:#16A34A;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap"
+                title="Add subcategory to this category">
+                <Plus :size="12" /> Add Subcategory
+              </button>
+              <button @click="viewCategoryProducts(cat.category_name); categoryDrawerOpen = false"
+                style="background:#fff;border:1px solid #E3DAD0;border-radius:7px;padding:5px 7px;font-size:11px;font-weight:600;color:#4A3D44;cursor:pointer"
+                title="View products in this category">
+                <Eye :size="12" />
+              </button>
+              <button @click="openRenameCategory(cat.category_name)"
+                style="background:#fff;border:1px solid #E3DAD0;border-radius:7px;padding:5px 7px;font-size:11px;font-weight:600;color:#4A3D44;cursor:pointer"
+                title="Rename category">
+                <Pencil :size="11" />
+              </button>
+              <button @click="openDeleteCategory(cat.category_name, cat.total_skus)"
+                style="background:#FEF2F2;border:1px solid #FECACA;border-radius:7px;padding:5px 7px;font-size:11px;font-weight:600;color:#DC2626;cursor:pointer"
+                title="Delete category">
+                <Trash2 :size="11" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Expanded Subcategories Table -->
+          <div v-if="isCatDrawerOpen(cat.category_name)" style="padding:12px;background:#FAFAFA">
+            <div v-if="cat.subcategories && cat.subcategories.length" style="max-height:240px;overflow-y:auto;border:1px solid #E3DAD0;border-radius:8px;background:#fff">
+              <table style="width:100%;border-collapse:collapse;font-size:12px">
+                <thead>
+                  <tr style="background:#FAF7F2;border-bottom:1px solid #E3DAD0;position:sticky;top:0">
+                    <th style="padding:7px 12px;text-align:left;font-size:10px;font-weight:700;color:#766770;text-transform:uppercase">Subcategory</th>
+                    <th style="padding:7px 12px;text-align:center;font-size:10px;font-weight:700;color:#766770;text-transform:uppercase;width:70px">SKUs</th>
+                    <th style="padding:7px 12px;text-align:center;font-size:10px;font-weight:700;color:#766770;text-transform:uppercase;width:75px">In Stock</th>
+                    <th style="padding:7px 12px;text-align:right;font-size:10px;font-weight:700;color:#766770;text-transform:uppercase;width:90px">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="sc in cat.subcategories" :key="sc.name" style="border-bottom:1px solid #F4EFE8">
+                    <td style="padding:7px 12px;font-weight:700;color:#2B1724">
+                      <button @click="viewSubcategoryProducts(cat.category_name, sc.name); categoryDrawerOpen = false"
+                        style="background:none;border:none;padding:0;font-size:12px;font-weight:700;color:#7A1E4E;cursor:pointer;text-align:left">
+                        {{ sc.name }}
+                      </button>
+                    </td>
+                    <td style="padding:7px 12px;text-align:center;font-weight:700;color:#4A3D44">{{ sc.total_skus }}</td>
+                    <td style="padding:7px 12px;text-align:center;color:#766770;font-weight:600">{{ Number(sc.total_stock || 0).toLocaleString() }}</td>
+                    <td style="padding:7px 12px;text-align:right">
+                      <div style="display:inline-flex;align-items:center;gap:4px">
+                        <button @click="openRenameSubcategory(cat.category_name, sc.name)" title="Rename subcategory"
+                          style="background:none;border:none;color:#4A3D44;cursor:pointer;padding:3px"><Pencil :size="12" /></button>
+                        <button @click="confirmDeleteSubcategory(cat.category_name, sc.name, sc.total_skus)" title="Remove subcategory"
+                          style="background:none;border:none;color:#DC2626;cursor:pointer;padding:3px"><Trash2 :size="12" /></button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div v-else style="padding:14px;text-align:center;color:#766770;font-size:12px;background:#FAF7F2;border-radius:8px;border:1px dashed #E3DAD0">
+              No subcategories yet (optional). Click <strong>+ Add Subcategory</strong> to add one.
+            </div>
+          </div>
+
+        </div>
+
+        <div v-if="!drawerFilteredCategories.length" style="padding:40px 20px;text-align:center;color:#766770;font-size:13px">
+          No categories match "{{ drawerCatSearch }}".
+        </div>
+      </div>
+    </SideDrawer>
+
+    <!-- ── ADD SUBCATEGORY MODAL ──────────────────────────────────────────────── -->
+    <div v-if="addSubcatModal.open" @click.self="addSubcatModal.open = false"
+      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div style="background:#fff;border-radius:18px;padding:24px;width:100%;max-width:420px;box-shadow:0 8px 24px rgba(15,23,42,0.18)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#1D1419">Add Subcategory</div>
+            <div style="font-size:12px;color:#766770;margin-top:2px">Under <strong>{{ addSubcatModal.category }}</strong></div>
+          </div>
+          <button @click="addSubcatModal.open = false" style="background:none;border:none;color:#766770;cursor:pointer;padding:4px;display:flex"><X :size="16" /></button>
+        </div>
+
+        <form @submit.prevent="submitAddSubcategory">
+          <div style="margin-bottom:10px">
+            <label style="font-size:11px;font-weight:800;color:#4A3D44;text-transform:uppercase;letter-spacing:0.07em;display:block;margin-bottom:6px">Subcategory Name(s) *</label>
+            <input v-model="addSubcatModal.names" required placeholder="e.g. OLED, Incell, Original (comma-separated for multiple)"
+              style="width:100%;border:1.5px solid #7A1E4E;border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:700;color:#1D1419;outline:none;box-sizing:border-box" />
+          </div>
+          <div style="font-size:11.5px;color:#766770;margin-bottom:16px">
+            Tip: Separate with commas to add several at once (e.g. <em>OLED, Incell, Follow Come</em>). They will immediately appear when adding or editing items.
+          </div>
+          <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button type="button" @click="addSubcatModal.open = false"
+              style="background:#fff;color:#374151;border:1px solid #E3DAD0;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer">Cancel</button>
+            <button type="submit" :disabled="addSubcatModal.loading || !addSubcatModal.names.trim()"
+              :style="{ background:'#16A34A', color:'#fff', border:'none', borderRadius:'10px', padding:'8px 20px', fontSize:'13px', fontWeight:'700', cursor: addSubcatModal.loading || !addSubcatModal.names.trim() ? 'not-allowed' : 'pointer', opacity: addSubcatModal.loading || !addSubcatModal.names.trim() ? 0.6 : 1, display:'flex', alignItems:'center', gap:'6px' }">
+              <span v-if="addSubcatModal.loading" style="width:13px;height:13px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block"></span>
+              Add Subcategory
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- ── ADD ITEM DRAWER ─────────────────────────────────────────────────────── -->
     <SideDrawer v-model="addModal.open" title="Add Inventory Item" subtitle="Create new items individually or in bulk" width="560px">
       <!-- Mode tabs -->
@@ -356,7 +501,7 @@
 
     <!-- ── RENAME SUBCATEGORY MODAL ────────────────────────────────────────── -->
     <div v-if="renameSubcatModal.open" @click.self="renameSubcatModal.open = false"
-      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px">
+      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px">
       <div style="background:#fff;border-radius:18px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 24px rgba(15,23,42,0.18)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
           <div>
@@ -386,7 +531,7 @@
 
     <!-- ── RENAME CATEGORY MODAL ───────────────────────────────────────────── -->
     <div v-if="renameCatModal.open" @click.self="renameCatModal.open = false"
-      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px">
+      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px">
       <div style="background:#fff;border-radius:18px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 24px rgba(15,23,42,0.18)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
           <div>
@@ -419,7 +564,7 @@
 
     <!-- ── MERGE CATEGORIES MODAL ───────────────────────────────────────────── -->
     <div v-if="mergeCatModal.open" @click.self="mergeCatModal.open = false"
-      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px">
+      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px">
       <div style="background:#fff;border-radius:18px;padding:24px;width:100%;max-width:440px;box-shadow:0 8px 24px rgba(15,23,42,0.18)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
           <div>
@@ -469,7 +614,7 @@
 
     <!-- ── NEW CATEGORY MODAL ───────────────────────────────────────────────── -->
     <div v-if="newCatModal.open" @click.self="newCatModal.open = false"
-      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px">
+      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px">
       <div style="background:#fff;border-radius:18px;padding:24px;width:100%;max-width:380px;box-shadow:0 8px 24px rgba(15,23,42,0.18)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
           <div>
@@ -497,7 +642,7 @@
 
     <!-- ── DELETE CATEGORY MODAL ────────────────────────────────────────────── -->
     <div v-if="deleteCatModal.open" @click.self="deleteCatModal.open = false"
-      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px">
+      style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px">
       <div style="background:#fff;border-radius:18px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 24px rgba(15,23,42,0.18)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
           <div>
@@ -549,6 +694,10 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <MoneyToggleBtn />
+        <button @click="openCategoryDrawer"
+          style="background:#F7EAF0;color:#7A1E4E;border:1px solid #E5CAD8;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px">
+          <Package :size="14" /> Manage Categories ({{ admin.categories.length }})
+        </button>
         <button @click="exportCSV"
           style="background:#fff;color:#374151;border:1px solid #E3DAD0;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px">
           <Download :size="14" /> Export CSV
@@ -963,7 +1112,11 @@
                     <div style="font-size:14px;font-weight:800;color:#16A34A">{{ admin.money(cat.total_value) }}</div>
                   </td>
                   <td style="padding:16px 20px;text-align:right">
-                    <div style="display:inline-flex;align-items:center;gap:6px">
+                    <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+                      <button @click="openAddSubcategory(cat.category_name)" title="Add subcategory to this category"
+                        style="background:#F0FDF4;border:1px solid #BBF7D0;color:#16A34A;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px">
+                        <Plus :size="13" /> Add Subcategory
+                      </button>
                       <button @click="viewCategoryProducts(cat.category_name)" title="View all items in this category"
                         style="background:#FAF7F2;border:1px solid #E3DAD0;color:#4A3D44;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px">
                         <Eye :size="13" /> View
@@ -1021,7 +1174,7 @@
 import MoneyToggleBtn from '../../components/MoneyToggleBtn.vue'
 import SideDrawer from '../../components/SideDrawer.vue'
 import { ref, computed, reactive, onMounted, watch } from 'vue'
-import { Package, Plus, Search, Eye, EyeOff, Pencil, Trash2, X, ArrowUpCircle, Download, LoaderCircle, ArrowRightLeft, CheckCircle, AlertTriangle } from 'lucide-vue-next'
+import { Package, Plus, Search, Eye, EyeOff, Pencil, Trash2, X, ArrowUpCircle, Download, LoaderCircle, ArrowRightLeft, CheckCircle, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { useAdminStore } from '../../stores/adminStore'
 import http from '../../api/http'
@@ -1512,19 +1665,64 @@ async function markFactoryDefectReturned(inventoryId) {
 }
 
 // ── Categories Management Logic ─────────────────────────────────
+const categoryDrawerOpen = ref(false)
+const drawerCatSearch = ref('')
+const openCatDrawers = ref({})
+
+function openCategoryDrawer() {
+  categoryDrawerOpen.value = true
+  admin.fetchCategories()
+}
+function isCatDrawerOpen(catName) {
+  return openCatDrawers.value[catName] !== false // Default open like ServicePricesView
+}
+function toggleCatDrawer(catName) {
+  openCatDrawers.value[catName] = !isCatDrawerOpen(catName)
+}
+const drawerFilteredCategories = computed(() => {
+  const q = drawerCatSearch.value.trim().toLowerCase()
+  if (!q) return admin.categories || []
+  return (admin.categories || []).filter(c =>
+    c.category_name.toLowerCase().includes(q) ||
+    (c.subcategories || []).some(s => s.name.toLowerCase().includes(q))
+  )
+})
+
 const categorySearch = ref('')
 
 const filteredCategoryList = computed(() => {
   const q = categorySearch.value.trim().toLowerCase()
   if (!q) return admin.categories || []
-  return (admin.categories || []).filter(c => c.category_name.toLowerCase().includes(q))
+  return (admin.categories || []).filter(c =>
+    c.category_name.toLowerCase().includes(q) ||
+    (c.subcategories || []).some(s => s.name.toLowerCase().includes(q))
+  )
 })
 
 const renameCatModal = reactive({ open: false, oldName: '', newName: '', loading: false })
+const addSubcatModal = reactive({ open: false, category: '', names: '', loading: false })
 const renameSubcatModal = reactive({ open: false, category: '', oldName: '', newName: '', loading: false })
 const mergeCatModal = reactive({ open: false, sourceCategory: '', targetCategory: '', loading: false })
 const newCatModal = reactive({ open: false, name: '', loading: false })
 const deleteCatModal = reactive({ open: false, category: '', totalSkus: 0, reassignTo: 'General', loading: false })
+
+function openAddSubcategory(category) {
+  addSubcatModal.category = category
+  addSubcatModal.names = ''
+  addSubcatModal.open = true
+}
+
+async function submitAddSubcategory() {
+  if (!addSubcatModal.category || !addSubcatModal.names.trim()) return
+  addSubcatModal.loading = true
+  try {
+    await admin.addSubcategory(addSubcatModal.category, addSubcatModal.names.trim())
+    openCatDrawers.value[addSubcatModal.category] = true
+    addSubcatModal.open = false
+  } catch (e) {
+    admin.toast('error', e?.response?.data?.message || 'Failed to add subcategory')
+  } finally { addSubcatModal.loading = false }
+}
 
 function openRenameSubcategory(category, oldName) {
   renameSubcatModal.category = category
@@ -1604,9 +1802,12 @@ async function submitNewCategory() {
   newCatModal.loading = true
   try {
     const catName = newCatModal.name.trim()
-    admin.toast('success', `Category "${catName}" ready! You can now assign items to it.`)
+    await admin.createCategory(catName)
+    openCatDrawers.value[catName] = true
     newCatModal.open = false
-  } catch (e) {}
+  } catch (e) {
+    admin.toast('error', e?.response?.data?.message || 'Failed to create category')
+  }
   finally { newCatModal.loading = false }
 }
 

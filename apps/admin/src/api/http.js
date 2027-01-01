@@ -214,6 +214,7 @@ const MOCK_SPOILT_PARTS = []
 const MOCK_JUSTIFICATIONS = []
 const MOCK_EDIT_REQUESTS = []
 const MOCK_STOCK_BATCHES = []
+const MOCK_SAVED_CATEGORIES = new Map() // category_name -> Set(subcategories)
 function getCurrentUser() {
   try {
     const raw = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('ftw_user') : null
@@ -750,19 +751,33 @@ function resolveMockGet(url, config = {}) {
   }
   if (path === '/categories') {
     const map = new Map()
+    const ensure = (cat) => {
+      if (!map.has(cat)) {
+        map.set(cat, { category_name: cat, total_skus: 0, total_stock: 0, total_units: 0, total_value: 0, low_stock_skus: 0, _subMap: new Map() })
+      }
+      return map.get(cat)
+    }
+    for (const [cat, subSet] of MOCK_SAVED_CATEGORIES.entries()) {
+      const cur = ensure(cat)
+      for (const s of subSet) {
+        if (!cur._subMap.has(s)) cur._subMap.set(s, { name: s, total_skus: 0, total_stock: 0 })
+      }
+    }
     for (const i of MOCK_INVENTORY) {
       const cat = i.category || 'Uncategorized'
       const sub = String(i.subcategory || '').trim()
-      const cur = map.get(cat) || { category_name: cat, total_skus: 0, total_stock: 0, _subMap: new Map() }
+      const cur = ensure(cat)
+      const qty = Number(i.quantity) || 0
       cur.total_skus += 1
-      cur.total_stock += Number(i.quantity) || 0
+      cur.total_stock += qty
+      cur.total_units += qty
+      cur.total_value += qty * (Number(i.selling_price) || 0)
       if (sub) {
         const se = cur._subMap.get(sub) || { name: sub, total_skus: 0, total_stock: 0 }
         se.total_skus += 1
-        se.total_stock += Number(i.quantity) || 0
+        se.total_stock += qty
         cur._subMap.set(sub, se)
       }
-      map.set(cat, cur)
     }
     const categories = [...map.values()]
       .map(({ _subMap, ...rest }) => ({
@@ -2516,6 +2531,23 @@ function resolveMockMutation(method, url, body = {}) {
     if ('subcategory' in body) inv.subcategory = String(body.subcategory || '').trim()
     return inv
   }
+  if (method === 'post' && path === '/categories') {
+    const name = String(body?.name || body?.category_name || '').trim()
+    if (!name) throw apiError(422, 'Category name is required.')
+    if (!MOCK_SAVED_CATEGORIES.has(name)) MOCK_SAVED_CATEGORIES.set(name, new Set())
+    return { ok: true, message: `Category "${name}" saved.`, category: { name } }
+  }
+  if (method === 'post' && path === '/subcategories') {
+    const cat = String(body?.category || '').trim()
+    const names = Array.isArray(body?.names)
+      ? body.names
+      : String(body?.name || body?.subcategory || '').split(',').map(s => s.trim()).filter(Boolean)
+    if (!cat || !names.length) throw apiError(422, 'Category and subcategory name are required.')
+    if (!MOCK_SAVED_CATEGORIES.has(cat)) MOCK_SAVED_CATEGORIES.set(cat, new Set())
+    const set = MOCK_SAVED_CATEGORIES.get(cat)
+    for (const n of names) set.add(n)
+    return { ok: true, message: `Added ${names.length} subcategory(s) under "${cat}".`, subcategories: [...set] }
+  }
   if (method === 'put' && path === '/subcategories/rename') {
     const cat = String(body?.category || '').trim()
     const oldName = String(body?.old_name || '').trim()
@@ -2528,6 +2560,8 @@ function resolveMockMutation(method, url, body = {}) {
         updated++
       }
     }
+    const saved = MOCK_SAVED_CATEGORIES.get(cat)
+    if (saved) { saved.delete(oldName); saved.add(newName) }
     return { message: `Renamed subcategory "${oldName}" to "${newName}" (${updated} items).`, updated_count: updated }
   }
   if (method === 'delete' && path === '/subcategories') {
@@ -2541,6 +2575,8 @@ function resolveMockMutation(method, url, body = {}) {
         updated++
       }
     }
+    const saved = MOCK_SAVED_CATEGORIES.get(cat)
+    if (saved) saved.delete(name)
     return { message: `Cleared subcategory "${name}" from ${updated} items.`, updated_count: updated }
   }
   return { ok: true, message: 'Changes saved.', data: body }

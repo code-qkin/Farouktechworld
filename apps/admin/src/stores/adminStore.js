@@ -1578,6 +1578,20 @@ async function fetchUsers() {
     }
   }
 
+  async function createCategory(name) {
+    const { data } = await http.post('/categories', { name })
+    await Promise.all([fetchCategories(), fetchInvStats()])
+    toast('success', data.message || `Category "${name}" created`)
+    return data
+  }
+
+  async function addSubcategory(category, name) {
+    const { data } = await http.post('/subcategories', { category, name })
+    await Promise.all([fetchCategories(), fetchInvStats()])
+    toast('success', data.message || `Subcategory "${name}" added`)
+    return data
+  }
+
   async function renameCategory(oldName, newName) {
     const { data } = await http.put('/categories/rename', { old_name: oldName, new_name: newName })
     await Promise.all([fetchCategories(), fetchInventory(), fetchInvStats()])
@@ -1803,7 +1817,7 @@ async function fetchUsers() {
     voidService, voidItem, requestVoid, returnService, reworkService, returnItem, markItemCollected, unmarkItemCollected, markAllCollected, unmarkAllCollected, deletePayment, resetOrderPayments, linkPayment, editOrder, requestEditOrder,
     markItemPaid, updateServiceDiscount, updateItemDiscount, updateOrderDiscount,
     addInventoryItem, updateInventoryItem, deleteInventoryItem, fetchStockBatches, updateStockBatch, deleteStockBatch, rollbackStockBatch, previewStockBatch, batchImportInventory, batchDeleteInventory, batchUpdateInventory,
-    categories, categoriesLoading, fetchCategories, renameCategory, mergeCategories, deleteCategory, renameSubcategory, deleteSubcategory,
+    categories, categoriesLoading, fetchCategories, createCategory, addSubcategory, renameCategory, mergeCategories, deleteCategory, renameSubcategory, deleteSubcategory,
     serviceCategories, serviceCategoriesLoading, fetchServiceCategories, createServiceCategory, renameServiceCategory, mergeServiceCategories, deleteServiceCategory,
     fetchRoles, fetchRoleModules, fetchModuleCatalog: fetchRoleModules, createRole, updateRole, deleteRole,
     showConfirm, hideConfirm, fetchTechnicians, fetchActivityLogs,

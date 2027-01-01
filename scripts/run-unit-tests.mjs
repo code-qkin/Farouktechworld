@@ -601,7 +601,16 @@ test('14. Optional inventory subcategories (create with/without, filter, nested 
   const { data: afterClear } = await http.get('/inventory', { params: { all: '1', type: 'QA_Subcat_Screens', subcategory: '__none__' } })
   assert.equal(afterClear.length, 2)
 
-  // 8. Spreadsheet parser parses optional subcategory column
+  // 8. Persisted category & subcategories (0-SKU creation via Manage Categories drawer)
+  await http.post('/categories', { name: 'QA_Saved_Cables' })
+  await http.post('/subcategories', { category: 'QA_Saved_Cables', name: 'USB-C, Lightning' })
+  const { data: catAfterSaved } = await http.get('/categories')
+  const savedCat = (catAfterSaved.categories || []).find(c => c.category_name === 'QA_Saved_Cables')
+  assert.ok(savedCat, 'QA_Saved_Cables should appear even with 0 SKUs')
+  assert.equal(savedCat.total_skus, 0)
+  assert.deepEqual(savedCat.subcategories.map(s => s.name), ['Lightning', 'USB-C'])
+
+  // 9. Spreadsheet parser parses optional subcategory column
   const { parseStockSpreadsheetRows } = await import('../apps/admin/src/api/firebase/stockSpreadsheetParser.js')
   const parsed = parseStockSpreadsheetRows([
     ['name', 'model', 'variant', 'category', 'subcategory', 'qty', 'cost_price', 'selling_price'],
